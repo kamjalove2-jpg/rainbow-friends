@@ -1,13 +1,19 @@
 // 캐릭터 그리기. g = 0 아기, 1 어린이, 2 완전체
-import { RAINBOW as RB, frame, rot, child, light, dark, mix, star, boltShape } from './rig.js';
+import { RAINBOW as RB, frame, rot, child, light, dark, mix, star, boltShape, pt, proj, dir } from './rig.js';
 
 const D = Math.PI / 180;
+// 손가락으로 만질 수 있는 부위: [이름, 좌표계, 위치, 반지름, 앞에서만 보이는지]
+const spots = (p, list) => { p.spots = list.filter(([, f, , , front]) => !front || dir(f, [0, 0, 1])[2] > 0.25).map(([n, f, v, r]) => { const q = proj(pt(f, v)); return [n, q[0], q[1], r]; }); };
 
 // ---- 얼굴 부품 ----
 function eye(c, p, o) {
   const { w = 10, h = 14, col = '#5a3fb0', side = 1, cool = 0, lash = 0 } = o;
   const ink = '#2a1c48', kind = p.eye;
   c.lineCap = 'round'; c.lineJoin = 'round';
+  if (kind === 'dizzy') {
+    c.fillStyle = '#fff'; c.strokeStyle = ink; c.lineWidth = 2.4; c.beginPath(); c.arc(0, 0, w * 1.15, 0, 7); c.fill(); c.stroke();
+    c.beginPath(); for (let i = 0; i <= 40; i++) { const a = i * 0.36 - p.t * 9 * side, q = (i / 40) * w; c.lineTo(Math.cos(a) * q, Math.sin(a) * q); } c.stroke(); return;
+  }
   if (kind === 'happy' || kind === 'sleep' || p.blink > 0.85) {
     c.strokeStyle = ink; c.lineWidth = 3.4; c.beginPath();
     if (kind === 'happy') c.arc(0, h * 0.45, w * 0.95, Math.PI * 1.12, Math.PI * 1.88); else c.arc(0, -h * 0.3, w * 0.95, Math.PI * 0.14, Math.PI * 0.86);
@@ -93,6 +99,7 @@ function mong(r, p, g) {
     for (const s of [-1, 1]) r.blob(H, [[[s * 112, -56, -44], 20], [[s * 128, -50, -42], 14], [[s * 98, -48, -40], 15]], '#ffffff', { low, line: '#7f95d1' });
   }
   p.headAt = [H, [0, -92, 0], 72];
+  spots(p, [['nose', H, [0, -82, 62], 10, 1], ['handL', H, [-76 - p.al * 14, -58 - p.al * 46, 26], 19], ['handR', H, [76 + p.ar * 14, -58 - p.ar * 46, 26], 19], ['foot', B, [-26, -8, 18], 19], ['foot', B, [26, -8, 18], 19], ['ear', H, [6, -160, -10], 25], ['tail', H, [43, -44 + L * 0.7, 60], 19, 1]]);
 }
 
 // ---- 번개랑: 무지개 번개 갈기를 가진 늑대 ----
@@ -142,6 +149,7 @@ function bolt(r, p, g) {
   }
   if (g === 2) for (const s of [-1, 1]) for (let i = 0; i < 3; i++) r.limb(B, [s * 34, -84 + i * 7, -2], [s * (56 + i * 5), -96 + i * 15, -10], 8, 1, RB[i * 2], {});
   p.headAt = [H, [0, -128, 8], 50];
+  spots(p, [['nose', H, [0, -119, 62], 12, 1], ['handL', B, [-17 - p.al * 30, -9 - p.al * 62, 36], 17], ['handR', B, [17 + p.ar * 30, -9 - p.ar * 62, 36], 17], ['foot', B, [-38, -9, 24], 15], ['foot', B, [38, -9, 24], 15], ['ear', H, [-35, -184, 3], 19], ['ear', H, [35, -184, 3], 19], ['tail', B, [48 * q, -62 * q, -56], 22], ['tail', B, [58 * q, -112 * q, -54], 24]]);
 }
 
 // ---- 별하: 오로라 갈기의 유니콘 ----
@@ -189,6 +197,7 @@ function star3(r, p, g) {
     }
   }
   p.headAt = [H, [0, -130, 32], 46];
+  spots(p, [['nose', H, [0, -117, 76], 13, 1], ['handL', B, [-16 - p.al * 14, -8 - p.al * 44, 20 + p.al * 26], 16], ['handR', B, [16 + p.ar * 14, -8 - p.ar * 44, 20 + p.ar * 26], 16], ['foot', B, [-16, -8, -38], 15], ['foot', B, [16, -8, -38], 15], ['ear', H, [5, -163 - hl * 0.5, 45], 19], ['tail', B, [28 * q, -50, -94 * q], 26], ['tail', B, [48 * q, -18, -96 * q], 24]]);
 }
 
 export const PETS = {

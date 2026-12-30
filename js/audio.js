@@ -25,6 +25,11 @@ function tone(f, t0, dur, type = 'sine', vol = 0.3, to = 0) {
   g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.02); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
   o.connect(g).connect(master); o.start(t); o.stop(t + dur + 0.05);
 }
+function noise(t0, dur, vol = 0.3, freq = 1800, q = 0.8) {
+  if (!ctx || !store.settings.sound) return;
+  const n = Math.ceil(ctx.sampleRate * dur), b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 2;
+  const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = b; f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = q; g.gain.value = vol; s.connect(f).connect(g).connect(master); s.start(ctx.currentTime + t0);
+}
 const SCALE = [523, 587, 659, 698, 784, 880, 988, 1047];
 export function sfx(n, i = 0) {
   unlock();
@@ -43,6 +48,18 @@ export function sfx(n, i = 0) {
     case 'shard': [784, 988, 1175, 1568].forEach((f, k) => tone(f, k * 0.07, 0.3, 'sine', 0.26)); break;
     case 'magic': for (let k = 0; k < 12; k++) tone(400 + k * 130, k * 0.05, 0.3, 'triangle', 0.16); break;
     case 'sleep': [659, 587, 523, 392].forEach((f, k) => tone(f, k * 0.3, 0.6, 'sine', 0.2)); break;
+    case 'clap': noise(0, 0.12, 1.1, 1500); noise(0.015, 0.16, 0.7, 2600); tone(1047, 0.05, 0.25, 'triangle', 0.2); break;
+    case 'sneeze': tone(420, 0, 0.3, 'sine', 0.16, 760); noise(0.85, 0.28, 0.9, 2400); tone(900, 0.85, 0.2, 'sine', 0.22, 300); break;
+    case 'rain': for (let k = 0; k < 12; k++) tone(900 + Math.random() * 900, k * 0.06, 0.07, 'sine', 0.09, 600); break;
+    case 'fart': for (let k = 0; k < 7; k++) tone(135 - k * 7 + (k % 2) * 22, 0.55 + k * 0.055, 0.075, 'sawtooth', 0.17, 85); break;
+    case 'dizzy': for (let k = 0; k < 6; k++) tone(k % 2 ? 420 : 640, k * 0.22, 0.24, 'sine', 0.17, k % 2 ? 640 : 420); break;
+    case 'cold': [1568, 1760, 1976, 1760, 1976].forEach((f, k) => tone(f, k * 0.08, 0.2, 'sine', 0.13)); break;
+    case 'scoop': tone(320, 0, 0.12, 'sine', 0.3, 190); noise(0, 0.12, 0.25, 900); break;
+    case 'bell': tone(1319, 0, 0.5, 'sine', 0.28); tone(1047, 0.18, 0.7, 'sine', 0.28); break;
+    case 'blow': noise(0, 0.5, 0.35, 700, 1.4); break;
+    case 'run': for (let k = 0; k < 14; k++) tone(k % 2 ? 230 : 180, k * 0.2, 0.07, 'square', 0.08); break;
+    case 'float': [523, 659, 784, 988, 784, 988, 1175].forEach((f, k) => tone(f, k * 0.28, 0.6, 'sine', 0.16)); break;
+    case 'hug': [523, 659, 784].forEach((f, k) => tone(f, k * 0.12, 0.7, 'sine', 0.18)); break;
     case 'knock': tone(180, 0, 0.08, 'square', 0.16); tone(120, 0.02, 0.1, 'sine', 0.3); break;
   }
 }
@@ -68,7 +85,8 @@ export function hush() {
 export function speak(text, rate = 0.9) {
   hush(); const my = seq;
   if (!store.settings.sound || !text) return Promise.resolve();
-  if (store.settings.clips) { const parts = split(text); if (parts) return playAll(parts, my); }
+  if (store.settings.clips) { const parts = split(text); if (parts) return playAll(parts.map((k) => async () => clips[k]), my); }
+  if (store.settings.pack) { const parts = packParts(text); if (parts) return playAll(parts, my, 0.05); }
   if (!can) return Promise.resolve();
   return new Promise((res) => {
     let done = false, poll = 0, to = 0;
@@ -99,15 +117,35 @@ async function prep(key, blob) {
 }
 export async function loadClips() { try { for (const [k, b] of await allEntries('rec')) await prep(k, b); } catch { /* 저장소 사용 불가 */ } }
 export async function addClip(text, blob) { const k = norm(text); if (!k) return; await idb('rec', 'readwrite', (s) => s.put(blob, k)); await prep(k, blob); }
-function split(text) {
-  const t = norm(text), n = t.length; if (!n || !clipCount()) return null;
+const split = (text) => (clipCount() ? cut(norm(text), (k) => clips[k]) : null);
+// 가장 적은 조각으로 문장을 이어 붙인다. 하나라도 없으면 null
+function cut(t, has) {
+  const n = t.length; if (!n) return null;
   const best = new Array(n + 1).fill(null); best[0] = [];
-  for (let i = 1; i <= n; i++) for (let j = Math.max(0, i - 20); j < i; j++) { const k = t.slice(j, i); if (best[j] && clips[k] && (!best[i] || best[j].length + 1 < best[i].length)) best[i] = [...best[j], k]; }
+  for (let i = 1; i <= n; i++) for (let j = Math.max(0, i - 40); j < i; j++) { const k = t.slice(j, i); if (best[j] && has(k) && (!best[i] || best[j].length + 1 < best[i].length)) best[i] = [...best[j], k]; }
   return best[n];
 }
-async function playAll(keys, my) {
-  for (const k of keys) {
-    if (my !== seq) return; unlock();
-    await new Promise((res) => { const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = clips[k].buf; g.gain.value = clips[k].gain; s.connect(g).connect(master); s.onended = res; src = s; s.start(); });
+
+// ---- 캐릭터 목소리: voice/<캐릭터>.bin 하나에 모든 대사가 이어져 있고 index.json에 위치가 있다 ----
+export const who = { id: null }; // 다른 캐릭터가 말할 때(가게 손님) 잠깐 바꾼다
+let index = null; const packs = {};
+const loadIndex = () => (index ||= fetch('voice/index.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({})));
+export async function loadPack(id) {
+  if (packs[id] || !id) return; const ix = (await loadIndex())[id]; if (!ix || packs[id]) return; packs[id] = { ix, bin: null, buf: {} };
+  try { const r = await fetch(`voice/${id}.bin`); if (!r.ok) throw 0; packs[id].bin = await r.arrayBuffer(); } catch { delete packs[id]; }
+}
+export const packReady = (id) => !!packs[id]?.bin;
+export const inPack = (id, text) => !!(packReady(id) && cut(norm(text), (k) => packs[id].ix[k]));
+function packParts(text) {
+  const id = who.id || store.cur || 'mong', P = packs[id]; if (!P) { loadPack(id); return null; } if (!P.bin) return null;
+  const keys = cut(norm(text), (k) => P.ix[k]); return keys && keys.map((k) => async () => {
+    if (!P.buf[k]) { const [o, n] = P.ix[k], ab = P.bin.slice(o, o + n), c = ensure(); if (!c) return null; const buf = await new Promise((a, b) => { const p = c.decodeAudioData(ab, a, b); if (p && p.then) p.then(a, b); }).catch(() => null); if (!buf) return null; P.buf[k] = { buf, gain: 1 }; }
+    return P.buf[k];
+  });
+}
+async function playAll(list, my, gap = 0) {
+  for (const get of list) {
+    const q = await get(); if (my !== seq) return; if (!q) continue; unlock();
+    await new Promise((res) => { const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = q.buf; g.gain.value = q.gain; s.connect(g).connect(master); s.onended = () => (gap ? setTimeout(res, gap * 1000) : res()); src = s; s.start(); });
   }
 }

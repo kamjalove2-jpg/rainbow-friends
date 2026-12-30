@@ -47,7 +47,7 @@ export function parent() {
       h('p', {}, '따라 쓰기'), h('div', { class: 'learn' }, ORDER.map((x) => st('w' + x, x)), [1, 2, 3, 4, 5, 6, 7, 8, 9].filter((n) => n <= S.numMax).map((n) => st('wd' + n, String(n)))),
       h('p', {}, '수 세기'), h('div', { class: 'learn' }, Array.from({ length: S.numMax }, (_, i) => st('n' + (i + 1), String(i + 1)))),
       h('p', {}, '색깔'), h('div', { class: 'learn' }, COLORS.map((c) => st(c[0], h('span', { style: `display:inline-block;width:24px;height:24px;border-radius:50%;background:${c[2]}`, title: c[1] })))),
-      h('h2', {}, '소리'), row('소리', null, seg('sound', OX, () => hush())), row('소리 크기', null, seg('vol', [['normal', '보통'], ['loud', '크게'], ['max', '아주 크게']], () => { applyVolume(); sfx('win'); })), row('목소리', vs.length ? '아이패드 설정에서 고품질 한국어 음성을 받으면 여기에 나와요.' : '이 기기에서 한국어 음성을 찾지 못했어요.', voice),
+      h('h2', {}, '소리'), row('소리', null, seg('sound', OX, () => hush())), row('소리 크기', null, seg('vol', [['normal', '보통'], ['loud', '크게'], ['max', '아주 크게']], () => { applyVolume(); sfx('win'); })), row('캐릭터 목소리', '캐릭터마다 다른 목소리로 말해요. 이름이 들어간 말은 아래 기기 목소리로 읽어요.', seg('pack', OX, () => hush())), row('기기 목소리', vs.length ? '아이패드 설정에서 고품질 한국어 음성을 받으면 여기에 나와요.' : '이 기기에서 한국어 음성을 찾지 못했어요.', voice),
       row('한글 친구들 목소리 가져오기', `학습앱의 전체 백업 파일을 고르세요. 지금 ${clipCount()}개`, h('div', { class: 'seg' }, pb('파일 고르기', () => fv.click()), fv)),
       h('h2', {}, '캐릭터'), row('모습과 동작 미리 보기', '키우는 기록은 바뀌지 않아요.', pb('미리 보기', () => { box.remove(); gallery(); })),
       h('h2', {}, '백업'), row('기록 저장', '다른 기기로 옮기거나 보관할 때 써요.', h('div', { class: 'seg' }, framed ? null : pb('파일로 저장', saveBackup), pb('불러오기', () => fb.click()), fb)),

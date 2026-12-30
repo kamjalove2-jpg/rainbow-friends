@@ -18,6 +18,8 @@
 - `js/pets.js` 캐릭터 그림과 정보(새 캐릭터는 `PETS`에 추가, `view.js`의 `effects`에 필살기 추가)
 - `js/view.js` 배경, 동작, 효과
 - `js/home.js` 알, 부화, 돌보기, 성장, 도감 / `js/games.js` 학습 놀이 / `js/parent.js` 부모 모드
+- `js/ice.js` 아이스크림 가게
+- `voice/` 캐릭터 목소리. `index.json`에 대사별 위치가 있고, 없는 대사는 기기 목소리로 읽습니다. Qwen3-TTS(Apache 2.0)로 만들었습니다.
 - `js/trace.js`, `js/data.js`는 한글 친구들 앱에서 가져온 따라 쓰기와 글자 자료
 
 기록은 그 기기의 브라우저에만 저장되고 저장소에는 올라가지 않습니다.

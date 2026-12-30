@@ -4,7 +4,7 @@ export const COST = { fast: 2, normal: 3, slow: 5 }; // 무지개 조각 하나�
 export const newPet = () => ({ stage: 0, name: '', food: 70, fun: 70, clean: 90, energy: 90, shards: 0, pts: 0, last: Date.now(), asleep: false });
 const def = () => ({
   child: '', cur: '', pets: {}, stats: {}, play: {}, bonus: {}, taught: 0,
-  settings: { limit: 20, level: 'easy', grow: 'normal', sound: true, vol: 'loud', voice: '', clips: true, numMax: 5, num: true, color: true, write: true, listen: true, digits: true },
+  settings: { limit: 20, level: 'easy', grow: 'normal', sound: true, vol: 'loud', voice: '', clips: true, pack: true, numMax: 5, num: true, color: true, write: true, listen: true, digits: true },
 });
 let S;
 export let saveOk = true;

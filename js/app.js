@@ -1,5 +1,5 @@
 import { store, pet, passTime, save, tick, leftSec } from './store.js';
-import { unlock, prime, loadClips, hush } from './audio.js';
+import { unlock, prime, loadClips, loadPack, hush } from './audio.js';
 import { h, view, $ui, btn, screen } from './ui.js';
 import { goHome, eggs } from './home.js';
 import { inParent } from './parent.js';
@@ -20,6 +20,6 @@ screen(() => {
   $ui.append(h('div', { class: 'mid', style: 'top:9vh;width:100%' }, h('div', { class: 'name', style: 'font-size:min(13vw,84px)' }, '무지개 친구들')),
     h('div', { class: 'dock' }, btn('big', '▶ 놀자!', () => { started = true; prime(); persist(); view.egg = null; goHome(); })));
 });
-loadClips();
+loadClips(); loadPack(store.cur || 'mong');
 if ('serviceWorker' in navigator && self === top && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
 window.__app = { store, view };

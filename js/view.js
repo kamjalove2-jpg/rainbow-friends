@@ -22,9 +22,32 @@ const ACT = {
   yawn: [2.2, (u, p) => { p.mouth = 0.95 * hump(u); p.hp = 0.16 * hump(u); p.eye = u > 0.15 && u < 0.85 ? 'sleep' : 'sleepy'; }],
   shake: [1.2, (u, p) => { p.yaw += S(u * 50) * 0.35 * hump(u); p.roll = S(u * 50 + 1) * 0.06 * hump(u); p.eye = 'sleep'; p.sway = S(u * 40) * 2; }],
   cast: [1.5, (u, p) => { p.yaw += 0.35; p.ar = p.al = Math.min(1, hump(u) * 1.8); p.power = hump(u); p.y = -hump(u) * 20; p.eye = 'spark'; p.mouth = 0.8; p.flap = hump(u); }],
+  // 만지기·같이 놀기
+  sneeze: [1.7, (u, p) => { if (u < 0.55) { const k = u / 0.55; p.hp = 0.24 * k; p.mouth = 0.45 * k; p.eye = 'sleepy'; p.sy += 0.05 * k; } else { const k = (u - 0.55) / 0.45; p.hp = -0.3 * hump(k); p.y = -hump(Math.min(1, k * 2)) * 12; p.mouth = 1 - k; p.eye = k < 0.6 ? 'sleep' : 'open'; p.sy -= 0.08 * hump(k); p.sway = hump(k) * 2; } }],
+  hand: [1.6, (u, p) => { const k = Math.min(1, hump(u) * 2); p.ar = k * (0.6 + 0.22 * S(u * 30)); p.eye = 'happy'; p.mouth = 0.5 * k; p.hr = 0.12 * k; }],
+  stomp: [1.5, (u, p) => { p.step = S(u * 34); p.y = -Math.abs(S(u * 34)) * 7; p.eye = 'happy'; p.mouth = 0.6; p.roll = S(u * 34) * 0.05; }],
+  ears: [1.4, (u, p) => { p.ear = 1.3 * S(u * 32) * hump(u); p.hr = 0.14 * S(u * 12); p.eye = 'spark'; p.sy += 0.03 * S(u * 26); }],
+  wag: [1.8, (u, p) => { p.sway = S(u * 38) * 2 * hump(u); p.yaw += 0.7 * hump(u); p.eye = 'happy'; p.mouth = 0.4; }],
+  hug: [2.4, (u, p) => { const k = Math.min(1, hump(u) * 1.7); p.sx = 1 + 0.17 * k; p.al = p.ar = 0.5 * k; p.hr = 0.16 * S(u * 9) * k; p.eye = 'happy'; p.hp = 0.08 * k; }],
+  laugh: [2.4, (u, p) => { p.roll = S(u * 34) * 0.15 * hump(u); p.y = -Math.abs(S(u * 34)) * 12; p.al = p.ar = 0.5 + 0.2 * S(u * 40); p.eye = 'happy'; p.mouth = 0.75 + 0.25 * S(u * 44); p.hp = 0.12; }],
+  hide: [6, (u, p) => { const k = ease(Math.min(1, u * 10)); p.yaw = p.yaw * (1 - k) + PI * k; p.sy -= 0.07 * k; p.sway = 0.8 * S(u * 40); p.roll = 0.05 * S(u * 30) * k; }],
+  peek: [1.6, (u, p) => { p.yaw += PI * (1 - ease(Math.min(1, u * 4.5))); p.al = p.ar = Math.min(1, hump(u) * 1.8); p.y = -hump(Math.min(1, u * 1.6)) * 30; p.eye = 'spark'; p.mouth = 0.95 * Math.min(1, hump(u) * 2); p.flap = hump(u); }],
+  fiveR: [7, (u, p) => { const k = Math.min(1, u * 16) * Math.min(1, (1 - u) * 16); p.ar = k * (0.95 + 0.05 * S(u * 60)); p.hr = 0.1 * k; p.eye = 'spark'; p.mouth = 0.5 * k; p.yaw *= 1 - k; }],
+  fiveL: [7, (u, p) => { const k = Math.min(1, u * 16) * Math.min(1, (1 - u) * 16); p.al = k * (0.95 + 0.05 * S(u * 60)); p.hr = -0.1 * k; p.eye = 'spark'; p.mouth = 0.5 * k; p.yaw *= 1 - k; }],
+  catch: [1.1, (u, p) => { p.al = p.ar = Math.min(1, hump(u) * 1.7); p.y = -hump(u) * 32; p.eye = 'happy'; p.mouth = 0.8 * hump(u); p.flap = hump(u); }],
+  throw: [0.9, (u, p) => { p.ar = u < 0.45 ? u / 0.45 : Math.max(0, 1 - (u - 0.45) * 4); p.roll = -0.12 * hump(u); p.y = -hump(u) * 10; p.eye = 'spark'; p.mouth = 0.5; }],
+  dizzy: [3.8, (u, p) => { const k = 1 - u * u; p.roll = 0.24 * S(u * 24) * k; p.run = 0.16 * S(u * 13) * k; p.hr = 0.3 * S(u * 24 + 1) * k; p.hy = 0.6 * S(u * 18) * k; p.step = S(u * 40) * k; p.al = p.ar = 0.35 * k; p.eye = u < 0.86 ? 'dizzy' : 'happy'; p.mouth = 0.35 + 0.15 * S(u * 30); }],
+  fart: [1.9, (u, p) => { if (u < 0.35) { const k = u / 0.35; p.sy -= 0.14 * k; p.eye = 'sleep'; p.roll = S(u * 160) * 0.02 * k; } else { const k = (u - 0.35) / 0.65; p.y = -hump(Math.min(1, k * 1.8)) * 34; p.eye = k < 0.45 ? 'open' : 'happy'; p.mouth = 0.8 * hump(k); p.al = p.ar = 0.7 * hump(k); } p.yaw += 0.8 * hump(u); }],
+  freeze: [2.4, (u, p) => { const k = hump(u); p.roll = S(u * 190) * 0.035 * k; p.al = p.ar = 0.9 * Math.min(1, k * 1.6); p.eye = u < 0.8 ? 'sleep' : 'spark'; p.mouth = 0.55 * k; p.hp = -0.1 * k; p.sy -= 0.05 * k; }],
+  hold: [30, (u, p) => { const t = u * 30; p.sx = 1.05; p.eye = 'sleep'; p.roll = S(t * 34) * 0.02; p.al = p.ar = 0.25; p.mouth = 0; p.sy -= 0.03; }],
+  // 캐릭터별 장기
+  float: [4.2, (u, p) => { const k = Math.min(1, hump(u) * 1.5); p.y = -72 * k + S(u * 22) * 6 * k; p.roll = 0.12 * S(u * 13) * k; p.al = p.ar = (0.5 + 0.3 * S(u * 26)) * k; p.eye = 'happy'; p.mouth = 0.4 * k; p.sway = S(u * 16); }],
+  run: [3.6, (u, p) => { const k = Math.min(1, u * 8) * Math.min(1, (1 - u) * 8); p.run = S(u * PI * 4); p.yaw = p.yaw * (1 - k) + Math.max(-1, Math.min(1, Math.cos(u * PI * 4) * 2.4)) * 1.15 * k; p.step = S(u * 90) * k; p.y = -Math.abs(S(u * 90)) * 13 * k; p.eye = 'spark'; p.mouth = 0.6 * k; p.sway = S(u * 50) * k; p.ear = 0.8 * k; }],
+  twinkle: [3.4, (u, p) => { p.yaw += ease(u) * PI * 2; p.y = -hump(u) * 26; p.power = 0.7 * hump(u); p.al = p.ar = hump(u); p.eye = 'spark'; p.mouth = 0.5 * hump(u); p.flap = S(u * 40) * hump(u); p.sway = hump(u) * 1.4; }],
   grow: [3.4, (u, p) => { p.yaw += u * u * PI * 8; p.y = -hump(u) * 40; p.power = hump(u); p.sx = p.sy = 1 + 0.12 * S(u * 60) * (u < 0.6 ? u : 0); p.eye = 'happy'; }],
 };
 export const ACTS = Object.keys(ACT);
+const FX = ['dizzy', 'freeze', 'special', 'cast', 'float', 'run', 'twinkle'];
 
 export class View {
   constructor(cv) {
@@ -41,30 +64,51 @@ export class View {
   fit() { this.W = innerWidth; this.H = innerHeight; this.d = Math.min(devicePixelRatio || 1, 2); this.cv.width = this.W * this.d; this.cv.height = this.H * this.d; this.land = this.W > this.H; }
   place(x, y, h, now) { this.to = { x, y, h }; if (now) this.pos = { ...this.to }; }
   set(id, g) { this.id = id; this.g = g; this.egg = null; }
-  play(n, then) { if (ACT[n]) { this.act = { n, t: 0, then }; if (n === 'special' || n === 'cast') this.fx = 0; } }
+  play(n, then) { if (ACT[n]) { this.act = { n, t: 0, then }; if (FX.includes(n)) this.fx = 0; } }
 
-  // 손가락: 밀면 돌아가고, 톡 누르면 부위별 반응, 왔다 갔다 문지르면 쓰다듬기
+  // 누른 곳이 어느 부위인지: 코, 손, 발, 귀(뿔), 꼬리가 먼저, 아니면 머리·볼·배
+  zone(x, y) {
+    let best = null, bd = 1; for (const q of this.spots || []) { const d = Math.hypot(x - q.x, y - q.y) / q.r; if (d < bd) { bd = d; best = q.n; } }
+    if (best) return best; const hd = this.head || this.box, dy = y - hd.y;
+    return dy < -hd.r * 0.25 ? 'head' : dy < hd.r * 0.75 ? 'cheek' : 'belly';
+  }
+  spot(n) { return (this.spots || []).find((q) => q.n === n) || this.box; }
+  // 배경에서 누른 것: 구름, 꽃, 무지개
+  scenery(x, y) {
+    const W = this.W, H = this.H, gy = Math.min(H * 0.98, this.pos.y * H), par = S(this.uy) * 26 + S(this.t * 0.15) * 6;
+    for (const c of this.clouds(par)) if (Math.hypot((x - c.x - c.z) * 0.6, y - c.y) < c.z * 1.35) return { n: 'cloud', ...c };
+    for (const f of this.flowers(gy, par)) if (Math.hypot(x - f.x, y - f.y) < 30) return { n: 'flower', ...f };
+    const R = Math.min(W * 0.62, gy * 0.92), cx = W / 2 - par * 0.35, d = Math.hypot(x - cx, y - gy - 10);
+    if (y < gy && d < R + 22 && d > R * 0.762 - 22) return { n: 'rainbow', i: Math.max(0, Math.min(7, Math.floor((1 - Math.atan2(gy + 10 - y, x - cx) / PI) * 8))) };
+    return null;
+  }
+  clouds(par) { return [[0.12, 0.2, 1], [0.8, 0.14, 0.8], [0.55, 0.3, 0.55]].map(([fx, fy, s], i) => ({ x: ((fx * this.W + this.t * (4 + i * 2)) % (this.W + 200)) - 100 - par * 0.5, y: this.H * fy, z: s * 30 })); }
+  flowers(gy, par) { return Array.from({ length: 11 }, (_, i) => ({ x: (i * 0.097 + 0.03) * this.W - par * 1.7, y: gy + ((i * 37) % 60) / 100 * (this.H - gy) * 0.8 - this.H * 0.02, r: 4 + (i % 3) * 1.6 })); }
+
+  // 손가락: 밀면 돌아가고, 톡 누르면 부위별 반응, 왔다 갔다 문지르면 쓰다듬기, 꾹 누르면 안기
   bind() {
     let s = null; const cv = this.cv;
     const near = (e) => { const b = this.box; return Math.hypot(e.clientX - b.x, (e.clientY - b.y) * 0.85) < b.r * 1.25; };
     cv.addEventListener('pointerdown', (e) => {
       if (this.onDown && this.onDown(e)) return;
-      this.look = [0, 0]; s = { x: e.clientX, y: e.clientY, lx: e.clientX, ly: e.clientY, d: 0, dirx: 0, flips: 0, on: near(e), t: performance.now() }; this.hold = true;
+      this.drop = false; this.look = [0, 0]; s = { x: e.clientX, y: e.clientY, lx: e.clientX, ly: e.clientY, d: 0, dirx: 0, flips: 0, on: near(e), t: performance.now() }; this.hold = true;
+      if (s.on && this.onHold) { const q = s; setTimeout(() => { if (s === q && q.d < 14 && this.onHold) { q.long = true; this.onHold(q.x, q.y); } }, 600); }
+      if (!s.on && this.onSlide) s.slide = this.onSlide(e.clientX, e.clientY);
       try { cv.setPointerCapture(e.pointerId); } catch { /* 무시 */ }
     });
     cv.addEventListener('pointermove', (e) => {
       if (this.onMove && this.onMove(e)) return;
       if (!s) return; const dx = e.clientX - s.lx, dy = e.clientY - s.ly; s.lx = e.clientX; s.ly = e.clientY; s.d += Math.hypot(dx, dy);
+      if (this.drop) { s = null; this.hold = false; this.drop = false; return; }
+      if (s.slide) { this.onSlide && this.onSlide(e.clientX, e.clientY); return; }
       if (this.lock) return;
       this.uy += dx * 0.011; this.vy = dx * 0.011 * 60; this.up = Math.max(-0.4, Math.min(0.4, this.up - dy * 0.005));
       if (Math.abs(dx) > 2) { const k = Math.sign(dx); if (s.dirx && k !== s.dirx) { s.flips++; if (s.flips % 3 === 0 && s.on && this.onPet) this.onPet(e.clientX, e.clientY); } s.dirx = k; }
     });
     const up = (e) => {
       if (this.onUp && this.onUp(e)) { s = null; this.hold = false; return; }
-      if (s && s.d < 12 && s.on && this.onTap) {
-        const hd = this.head || this.box, dx = e.clientX - hd.x, dy = e.clientY - hd.y;
-        this.onTap(dy < -hd.r * 0.25 ? 'head' : dy < hd.r * 0.75 ? 'cheek' : 'belly', e.clientX, e.clientY);
-      } else if (s && s.d < 12 && this.onSky) this.onSky(e.clientX, e.clientY);
+      if (s && (s.long || s.slide)) { /* 이미 반응함 */ } else if (s && s.d < 12 && s.on && this.onTap) this.onTap(this.zone(e.clientX, e.clientY), e.clientX, e.clientY);
+      else if (s && s.d < 12 && this.onSky) this.onSky(e.clientX, e.clientY);
       s = null; this.hold = false;
     };
     cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', () => { s = null; this.hold = false; });
@@ -82,6 +126,9 @@ export class View {
 
   step(dt) {
     this.t += dt; const k = 1 - Math.exp(-dt * 5);
+    // 여러 바퀴 빠르게 돌리면 어지러워한다
+    const du = Math.abs(this.uy - (this.uy0 ?? this.uy)); this.uy0 = this.uy; this.turn = du / dt > 3.5 ? (this.turn || 0) + du : Math.max(0, (this.turn || 0) - dt * 4);
+    if (this.turn > PI * 5) { this.turn = 0; if (this.onDizzy) { this.vy = 0; this.drop = true; this.onDizzy(); } }
     for (const q of ['x', 'y', 'h']) this.pos[q] += (this.to[q] - this.pos[q]) * k;
     if (!this.hold) {
       this.uy += this.vy * dt; this.vy *= Math.exp(-dt * 2.6);
@@ -91,7 +138,7 @@ export class View {
     this.night += ((this.nightTo || 0) - this.night) * (1 - Math.exp(-dt * 3));
     this.white = Math.max(0, this.white - dt * 1.4); this.shakeT = Math.max(0, this.shakeT - dt);
     this.blinkT -= dt; if (this.blinkT < -0.16) this.blinkT = 1.8 + Math.random() * 3;
-    if (this.act) { this.act.t += dt; const a = this.act; if (a.n === 'special' || a.n === 'cast') this.effects(a, dt); if (a.t >= ACT[a.n][0]) { this.act = null; if (a.then) a.then(); } }
+    if (this.act) { this.act.t += dt; const a = this.act; if (FX.includes(a.n)) this.effects(a, dt); if (a.t >= ACT[a.n][0]) { this.act = null; if (a.then) a.then(); } }
     this.parts = this.parts.filter((q) => {
       q.t += dt; if (q.kind === 'fly') { const u = Math.min(1, q.t / q.life), e = ease(u); q.x = q.x0 + (q.x1 - q.x0) * e; q.y = q.y0 + (q.y1 - q.y0) * e - hump(u) * 90; if (u >= 1) { if (q.done) q.done(); return false; } return true; }
       if (q.wait) { q.wait -= dt; q.t = 0; return true; }
@@ -105,6 +152,11 @@ export class View {
   effects(a, dt) {
     const b = this.box, u = a.t / ACT[a.n][0];
     if (a.n === 'cast') { if (u > 0.3 && Math.random() < dt * 40) this.spark('star', b.x, b.y, 1, { v: 260 }); return; }
+    if (a.n === 'dizzy') { const h = this.head || b; if (u < 0.85 && Math.random() < dt * 34) { const an = a.t * 6; this.spark('star', h.x + Math.cos(an) * h.r * 0.95, h.y - h.r * 0.95 + S(an) * h.r * 0.25, 1, { v: 8, up: 0, g: 10, life: 0.6, s: 12, spread: 4 }); } return; }
+    if (a.n === 'freeze') { const h = this.head || b; if (Math.random() < dt * 14) this.spark('text', h.x, h.y - h.r * 0.6, 1, { text: '❄️', v: 60, up: 40, g: 90, life: 1.2, s: 22, spread: h.r * 1.4 }); return; }
+    if (a.n === 'float') { if (Math.random() < dt * 16) this.spark(Math.random() < 0.5 ? 'heart' : 'dot', b.x, b.y + b.r * 0.4, 1, { v: 60, up: -40, g: 60, s: 12, spread: b.r * 1.3 }); return; }
+    if (a.n === 'run') { if (Math.random() < dt * 45) this.spark(Math.random() < 0.35 ? 'star' : 'dot', b.x, b.y + b.r * 0.75, 1, { v: 40, up: 50, g: 90, s: 10, life: 0.8, spread: b.r * 0.8 }); return; }
+    if (a.n === 'twinkle') { if (Math.random() < dt * 60) this.spark('star', Math.random() * this.W, -20, 1, { v: 30, up: -170, g: 150, life: 2.2, s: 15 }); return; }
     if (u < 0.28) { if (Math.random() < dt * 40) { const an = Math.random() * 6.3, R = b.r * 2.2; this.parts.push({ kind: 'dot', x: b.x + Math.cos(an) * R, y: b.y + S(an) * R, vx: -Math.cos(an) * R * 1.6, vy: -S(an) * R * 1.6, g: 0, t: 0, life: 0.55, s: 7, col: RB[(Math.random() * 7) | 0], r: 0, w: 0 }); } return; }
     if (u > 0.9) return;
     this.fx = (this.fx || 0) - dt;
@@ -130,17 +182,17 @@ export class View {
     const c = this.c, W = this.W, H = this.H; c.setTransform(this.d, 0, 0, this.d, 0, 0);
     if (this.shakeT) c.translate((Math.random() - 0.5) * 7, (Math.random() - 0.5) * 7);
     this.scene();
-    const x = this.pos.x * W, y = this.pos.y * H, unit = Math.min(H * this.pos.h, W * 0.62) / 200;
-    if (this.egg) this.drawEgg(x, y, unit * 1.05);
-    else if (this.id) {
-      const p = this.pose(), k = unit * [0.84, 0.94, 1][this.g];
+    const x0 = this.pos.x * W, y = this.pos.y * H, unit = Math.min(H * this.pos.h, W * 0.62) / 200;
+    if (this.egg) this.drawEgg(x0, y, unit * 1.05);
+    else if (this.id && !this.hid) {
+      const p = this.pose(), k = unit * [0.84, 0.94, 1][this.g], x = x0 + (p.run || 0) * W * 0.3;
       const sh = Math.max(0.4, 1 + p.y / 160);
       c.fillStyle = 'rgba(40,30,90,.22)'; c.beginPath(); c.ellipse(x, y + 3, 74 * k * sh, 13 * k * sh, 0, 0, 7); c.fill();
       if (p.power > 0.05) { const g = c.createRadialGradient(x, y + (p.y - 100) * k, 10, x, y + (p.y - 100) * k, 190 * k); g.addColorStop(0, `rgba(255,255,230,${0.75 * p.power})`); g.addColorStop(1, 'rgba(255,255,230,0)'); c.fillStyle = g; c.fillRect(x - 200 * k, y + (p.y - 300) * k, 400 * k, 400 * k); }
       c.save(); c.translate(x, y + p.y * k); c.scale(k * p.sx * (2 - p.sy), k * p.sy * p.sx); PETS[this.id].draw(this.rig, p, this.g); this.rig.flush(); c.restore();
       const kk = (q) => ({ x: x + q[0] * k, y: y + (p.y + q[1]) * k });
       if (p.headAt) { const [f, v, r] = p.headAt, a = [f.m[0] * v[0] + f.m[1] * v[1] + f.m[2] * v[2] + f.t[0], f.m[3] * v[0] + f.m[4] * v[1] + f.m[5] * v[2] + f.t[1]]; this.head = { ...kk(a), r: r * k }; }
-      this.mouth = p.mouthAt ? kk(p.mouthAt) : this.head; this.box = { x, y: y - 88 * k, r: 98 * k }; this.unit = k;
+      this.mouth = p.mouthAt ? kk(p.mouthAt) : this.head; this.spots = (p.spots || []).map(([n, a, b, r]) => ({ n, ...kk([a, b]), r: Math.max(r * k, 20) })); this.box = { x, y: y - 88 * k, r: 98 * k }; this.unit = k;
     }
     for (const f of this.foam) { const b = this.box, fx = b.x + f.x * b.r, fy = b.y + f.y * b.r; const g = c.createRadialGradient(fx - f.s * 0.3, fy - f.s * 0.4, 1, fx, fy, f.s); g.addColorStop(0, '#fff'); g.addColorStop(0.5, light(f.col, 0.5)); g.addColorStop(1, f.col); c.globalAlpha = 0.88; c.fillStyle = g; c.beginPath(); c.arc(fx, fy, f.s, 0, 7); c.fill(); c.globalAlpha = 1; }
     if (this.night > 0.02) { c.fillStyle = `rgba(20,18,70,${0.42 * this.night})`; c.fillRect(-10, -10, W + 20, H + 20); }
@@ -159,13 +211,13 @@ export class View {
     const R = Math.min(W * 0.62, gy * 0.92), bw = R * 0.034; c.globalAlpha = 0.5 * (1 - n * 0.7); c.lineWidth = bw + 0.6; RB.forEach((col, i) => { c.strokeStyle = col; c.beginPath(); c.arc(W / 2 - par * 0.35, gy + 10, R - i * bw, PI, 0); c.stroke(); }); c.globalAlpha = 1;
     // 구름
     c.fillStyle = '#fff'; c.globalAlpha = 0.8 - n * 0.55;
-    [[0.12, 0.2, 1], [0.8, 0.14, 0.8], [0.55, 0.3, 0.55]].forEach(([fx, fy, s], i) => { const q = ((fx * W + this.t * (4 + i * 2)) % (W + 200)) - 100 - par * 0.5, w = H * fy, z = s * 30; c.beginPath(); [[0, 0, 1], [1, -0.4, 1.2], [2.1, 0, 0.95], [1, 0.25, 0.9]].forEach(([a, b, r]) => { c.moveTo(q + a * z + r * z, w + b * z); c.arc(q + a * z, w + b * z, r * z, 0, 7); }); c.fill(); }); c.globalAlpha = 1;
+    this.clouds(par).forEach(({ x: q, y: w, z }) => { c.beginPath(); [[0, 0, 1], [1, -0.4, 1.2], [2.1, 0, 0.95], [1, 0.25, 0.9]].forEach(([a, b, r]) => { c.moveTo(q + a * z + r * z, w + b * z); c.arc(q + a * z, w + b * z, r * z, 0, 7); }); c.fill(); }); c.globalAlpha = 1;
     [[0.17, 0.008, 0.6, 1.2], [0.095, 0.011, 1, 3], [-0.035, 0.005, 1.7, 0]].forEach(([up, f, k, ph], i) => {
       const y0 = gy - H * up; c.fillStyle = hill[i]; c.beginPath(); c.moveTo(-10, H + 10);
       for (let x = -10; x <= W + 20; x += 20) c.lineTo(x, y0 + (i === 2 ? -H * 0.075 : 0) + S((x + par * k) * f + ph) * H * (i === 2 ? 0.008 : 0.035) - (i === 2 ? 0 : 0)); c.lineTo(W + 20, H + 10); c.fill();
     });
     // 꽃
-    for (let i = 0; i < 11; i++) { const fx = ((i * 0.097 + 0.03) * W - par * 1.7), fy = gy + ((i * 37) % 60) / 100 * (H - gy) * 0.8 - H * 0.02, r = 4 + (i % 3) * 1.6; c.fillStyle = mix(RB[i % 7], '#1a1d55', +(n * 0.5).toFixed(2)); for (let j = 0; j < 5; j++) { const a = j * 1.257 + S(this.t + i) * 0.2; c.beginPath(); c.arc(fx + Math.cos(a) * r, fy + S(a) * r, r * 0.75, 0, 7); c.fill(); } c.fillStyle = '#fff3bf'; c.beginPath(); c.arc(fx, fy, r * 0.6, 0, 7); c.fill(); }
+    this.flowers(gy, par).forEach(({ x: fx, y: fy, r }, i) => { c.fillStyle = mix(RB[i % 7], '#1a1d55', +(n * 0.5).toFixed(2)); for (let j = 0; j < 5; j++) { const a = j * 1.257 + S(this.t + i) * 0.2; c.beginPath(); c.arc(fx + Math.cos(a) * r, fy + S(a) * r, r * 0.75, 0, 7); c.fill(); } c.fillStyle = '#fff3bf'; c.beginPath(); c.arc(fx, fy, r * 0.6, 0, 7); c.fill(); });
   }
 
   drawEgg(x, y, k) {

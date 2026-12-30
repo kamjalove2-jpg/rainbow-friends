@@ -1,5 +1,5 @@
 // 화면 도우미
-import { sfx, speak } from './audio.js';
+import { sfx, speak, who } from './audio.js';
 import { store, pet } from './store.js';
 import { View } from './view.js';
 import { Rig, rot, frame } from './rig.js';
@@ -25,7 +25,7 @@ let cur = null;
 export function screen(build) {
   if (cur) { cur.live = false; cur.ts.forEach(clearTimeout); cur.off.forEach((f) => f()); }
   const s = cur = { live: true, ts: [], off: [], later: (f, ms) => { const t = setTimeout(() => s.live && f(), ms); s.ts.push(t); return t; }, wait: (ms) => new Promise((r) => s.later(r, ms)), loop(f) { const g = (n) => { if (s.live) { f(n); requestAnimationFrame(g); } }; requestAnimationFrame(g); } };
-  view.onDown = view.onMove = view.onUp = view.onTap = view.onPet = view.onSky = null; view.lock = false; view.foam = [];
+  view.onDown = view.onMove = view.onUp = view.onTap = view.onPet = view.onSky = view.onHold = view.onSlide = view.onDizzy = null; view.hid = false; who.id = null; view.lock = false; view.foam = [];
   $ui.replaceChildren(); hideBubble(); build(s); return s;
 }
 export const nowScreen = () => cur;
