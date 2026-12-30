@@ -1,0 +1,24 @@
+# 무지개 친구들
+
+무지개 캐릭터를 알에서 깨워 키우면서 숫자, 색깔, 글자를 배우는 어린이용 웹앱입니다.
+아이패드 Safari에서 열어 "홈 화면에 추가"하면 앱처럼 씁니다. 빌드 과정이 없는 정적 파일입니다.
+
+## GitHub Pages에 올리기
+1. GitHub에서 새 Public 저장소 `rainbow-friends`를 만듭니다.
+2. 이 폴더 **안의** 파일과 폴더를 모두 저장소 맨 위에 올립니다(Add file → Upload files에 끌어다 놓기).
+3. Settings → Pages → Branch를 `main` / `/ (root)`로 고르고 Save를 누릅니다.
+4. 1~2분 뒤 `https://<아이디>.github.io/rainbow-friends/`를 아이패드 Safari로 엽니다.
+5. 공유 버튼 → "홈 화면에 추가"를 누릅니다.
+
+## 파일을 고친 뒤
+`sw.js`의 `VERSION`을 올려야 아이패드에 새 버전이 보입니다. 새 파일을 추가했다면 `ASSETS`에도 넣습니다.
+
+## 구성
+- `js/rig.js` 2D 그림을 3차원 위치로 계산해 돌리는 엔진
+- `js/pets.js` 캐릭터 그림과 정보(새 캐릭터는 `PETS`에 추가, `view.js`의 `effects`에 필살기 추가)
+- `js/view.js` 배경, 동작, 효과
+- `js/home.js` 알, 부화, 돌보기, 성장, 도감 / `js/games.js` 학습 놀이 / `js/parent.js` 부모 모드
+- `js/trace.js`, `js/data.js`는 한글 친구들 앱에서 가져온 따라 쓰기와 글자 자료
+
+기록은 그 기기의 브라우저에만 저장되고 저장소에는 올라가지 않습니다.
+글꼴 Jua는 SIL Open Font License입니다(`fonts/OFL.txt`).
