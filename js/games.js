@@ -26,7 +26,7 @@ export function feed() {
   const P = PETS[store.cur], learn = set().num, ROUNDS = learn ? 2 : 1;
   view.place(0.5, 0.68, view.land ? 0.46 : 0.36);
   screen((s) => {
-    const pr = dots(ROUNDS); $ui.append(back(), pr.e); let round = 0;
+    view.study = learn ? 0.5 : 0; const pr = dots(ROUNDS); $ui.append(back(), pr.e); let round = 0;
     const next = () => {
       if (round >= ROUNDS) return finish(s, 2, '아, 배부르다! 고마워');
       // 처음에는 1~3, 익숙해지면 부모가 정한 범위까지
@@ -88,7 +88,7 @@ export const COLORS = [['red', '빨간', '#ff5a5f'], ['yellow', '노란', '#ffd9
 export function wash() {
   const learn = set().color; view.place(0.5, 0.72, view.land ? 0.52 : 0.4);
   screen((s) => {
-    const ROUNDS = 3, pr = dots(ROUNDS); $ui.append(back(), pr.e); view.lock = true; view.uy = 0; view.vy = 0; let round = 0, last = '';
+    view.study = learn ? 0.5 : 0; const ROUNDS = 3, pr = dots(ROUNDS); $ui.append(back(), pr.e); view.lock = true; view.uy = 0; view.vy = 0; let round = 0, last = '';
     const NEED = 24;
     const next = () => {
       if (round >= ROUNDS) return rinse();
@@ -121,12 +121,12 @@ export function pool() {
   if (set().digits) for (let i = 1; i <= Math.min(9, set().numMax); i++) a.push('d' + i);
   return a;
 }
-const sayOf = (id) => (id[0] === 'd' ? SINO[+id.slice(1)] : BY[id].say), chOf = (id) => (id[0] === 'd' ? id.slice(1) : id);
+export const sayOf = (id) => (id[0] === 'd' ? SINO[+id.slice(1)] : BY[id].say), chOf = (id) => (id[0] === 'd' ? id.slice(1) : id);
 
 // ---------- 마법 배우기: 따라 쓰기 ----------
 export function magic() {
   screen((s) => {
-    const ROUNDS = 2, pr = dots(ROUNDS); $ui.append(back(), pr.e); let round = 0, prev = '', land = view.land;
+    view.study = 0.9; const ROUNDS = 2, pr = dots(ROUNDS); $ui.append(back(), pr.e); let round = 0, prev = '', land = view.land;
     const spot = () => view.place(land ? 0.22 : 0.5, land ? 0.86 : 0.965, land ? 0.42 : 0.25);
     const next = () => {
       if (round >= ROUNDS) { view.place(0.5, 0.8, 0.44); change('fun', 15); return finish(s, 2, '나 마법사 됐어!'); }
@@ -157,7 +157,7 @@ export function magic() {
 export function balls() {
   const learn = set().listen; view.place(0.5, view.land ? 0.97 : 0.95, view.land ? 0.34 : 0.27);
   screen((s) => {
-    const ROUNDS = learn ? 5 : 1, pr = dots(ROUNDS); $ui.append(back(), pr.e); let round = 0, list = [], prev = '';
+    view.study = learn ? 0.9 : 0; const ROUNDS = learn ? 5 : 1, pr = dots(ROUNDS); $ui.append(back(), pr.e); let round = 0, list = [], prev = '';
     const make = (txt, col, id) => { const W = innerWidth, sz = Math.min(W, innerHeight) * (learn ? 0.215 : 0.17); const el = h('button', { class: 'ball', 'aria-label': txt || '방울', style: `width:${sz}px;height:${sz}px;font-size:${sz * 0.56}px;--c:${col}` }, h('span', {}, txt)); $ui.append(el); return { el, id, sz, ph: Math.random() * 6 }; };
     s.loop((t) => { t /= 1000; list.forEach((b) => { const top = Math.max(100, innerHeight * 0.13); b.el.style.transform = `translate(${b.x + Math.sin(t * 0.9 + b.ph) * 16}px,${Math.max(top, b.y + Math.cos(t * 1.1 + b.ph) * 18)}px)`; }); });
     const lay = () => { const W = innerWidth, H = innerHeight, n = list.length, cols = learn ? (W > H ? n : Math.ceil(n / 2)) : (W > H ? 5 : 3), rows = Math.ceil(n / cols), y0 = Math.max(110, H * 0.15), y1 = H * (view.land ? 0.62 : 0.64); list.forEach((b, i) => { const c = i % cols, r = (i / cols) | 0, inRow = Math.min(cols, n - r * cols); b.x = ((c + 0.5) / inRow) * (W - 40) + 20 - b.sz / 2; b.y = y0 + ((r + 0.5) / rows) * (y1 - y0) - b.sz / 2; }); };

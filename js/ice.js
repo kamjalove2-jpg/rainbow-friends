@@ -33,7 +33,7 @@ export function iceShop() {
 
 function shop(free) {
   screen((s) => {
-    const mine = Math.max(0, (store.pets[store.cur]?.stage || 1) - 1), GUESTS = 3; let n = 0, made = 0, guest = store.cur, want = null, it = { scoops: [], tops: [] }, busy = true;
+    view.study = !free && store.settings.num ? 0.25 : 0; const mine = Math.max(0, (store.pets[store.cur]?.stage || 1) - 1), GUESTS = 3; let n = 0, made = 0, guest = store.cur, want = null, it = { scoops: [], tops: [] }, busy = true;
     const cup = h('div', { class: 'ice' }), order = h('div', { class: 'ice mini' }), ask = h('div', { class: 'ask b order', onclick: () => tell() }), pr = h('div', { class: 'prog' }, Array.from({ length: GUESTS }, () => h('i')));
     const give = btn('big give', '🍦 자, 여기!', () => serve()), undo = btn('sq', '↩️', () => { if (busy) return; if (it.tops.length) it.tops.pop(); else it.scoops.pop(); sfx('pop'); paint(); }, '하나 빼기');
     const tubs = FLAVOR.map(([id, name, c]) => { const b = btn('tub', h('span', {}), () => scoop(id, b), name); b.style.setProperty('--c', c); return b; });

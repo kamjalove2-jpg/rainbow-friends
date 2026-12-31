@@ -25,7 +25,7 @@ let cur = null;
 export function screen(build) {
   if (cur) { cur.live = false; cur.ts.forEach(clearTimeout); cur.off.forEach((f) => f()); }
   const s = cur = { live: true, ts: [], off: [], later: (f, ms) => { const t = setTimeout(() => s.live && f(), ms); s.ts.push(t); return t; }, wait: (ms) => new Promise((r) => s.later(r, ms)), loop(f) { const g = (n) => { if (s.live) { f(n); requestAnimationFrame(g); } }; requestAnimationFrame(g); } };
-  view.onDown = view.onMove = view.onUp = view.onTap = view.onPet = view.onSky = view.onHold = view.onSlide = view.onDizzy = null; view.hid = false; who.id = null; view.lock = false; view.foam = [];
+  view.onDown = view.onMove = view.onUp = view.onTap = view.onPet = view.onSky = view.onHold = view.onSlide = view.onDizzy = null; view.hid = false; view.study = 0; view.bub = null; who.id = null; view.lock = false; view.foam = [];
   $ui.replaceChildren(); hideBubble(); build(s); return s;
 }
 export const nowScreen = () => cur;
@@ -37,6 +37,7 @@ export function bubble(text, ms = 2600) { $bub.hidden = true; void $bub.offsetWi
 (function follow() {
   requestAnimationFrame(follow); if ($bub.hidden) return;
   const b = view.head || view.box, w = $bub.offsetWidth / 2 + 10, y = b.y - (b.r || 60) * 1.12 - 14;
+  $bub.classList.toggle('flat', !!view.bub); if (view.bub) { $bub.style.left = view.bub.x + 'px'; $bub.style.top = view.bub.y + 'px'; return; }
   $bub.style.left = Math.max(w, Math.min(innerWidth - w, b.x)) + 'px'; $bub.style.top = Math.max($bub.offsetHeight + ($ui.querySelector('.ask') ? 100 : 90), y) + 'px';
 })();
 export function say(text, spoken = text, ms) { bubble(text, ms ?? 1600 + text.length * 130); return speak(spoken); }

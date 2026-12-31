@@ -57,6 +57,12 @@ export function sfx(n, i = 0) {
     case 'scoop': tone(320, 0, 0.12, 'sine', 0.3, 190); noise(0, 0.12, 0.25, 900); break;
     case 'bell': tone(1319, 0, 0.5, 'sine', 0.28); tone(1047, 0.18, 0.7, 'sine', 0.28); break;
     case 'blow': noise(0, 0.5, 0.35, 700, 1.4); break;
+    case 'boing': for (let k = 0; k < 4; k++) tone(190, k * 0.9 + 0.12, 0.32, 'sine', 0.32, 760); break;
+    case 'roar': tone(170, 0.75, 0.9, 'sawtooth', 0.2, 80); tone(120, 0.75, 1, 'square', 0.1, 60); noise(0.75, 0.9, 0.5, 420); break;
+    case 'robot': [880, 440, 660, 1320, 550, 990, 440, 1100, 660, 880].forEach((f, k) => tone(f, k * 0.35, 0.1, 'square', 0.08)); break;
+    case 'fire': noise(0.7, 1.7, 0.6, 700, 0.6); tone(220, 0.7, 1.6, 'sine', 0.1, 520); break;
+    case 'chirp': for (let k = 0; k < 6; k++) tone(1500 + (k % 3) * 260, k * 0.32, 0.12, 'sine', 0.16, 2300); break;
+    case 'stamp': tone(260, 0, 0.09, 'sine', 0.4, 120); tone(1175, 0.06, 0.18, 'triangle', 0.18); break;
     case 'run': for (let k = 0; k < 14; k++) tone(k % 2 ? 230 : 180, k * 0.2, 0.07, 'square', 0.08); break;
     case 'float': [523, 659, 784, 988, 784, 988, 1175].forEach((f, k) => tone(f, k * 0.28, 0.6, 'sine', 0.16)); break;
     case 'hug': [523, 659, 784].forEach((f, k) => tone(f, k * 0.12, 0.7, 'sine', 0.18)); break;
@@ -132,14 +138,21 @@ let index = null; const packs = {};
 const loadIndex = () => (index ||= fetch('voice/index.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({})));
 export async function loadPack(id) {
   if (packs[id] || !id) return; const ix = (await loadIndex())[id]; if (!ix || packs[id]) return; packs[id] = { ix, bin: null, buf: {} };
-  try { const r = await fetch(`voice/${id}.bin`); if (!r.ok) throw 0; packs[id].bin = await r.arrayBuffer(); } catch { delete packs[id]; }
+  try { const r = await fetch(`voice/${(await loadIndex()).files?.[id] || id + '.bin'}`); if (!r.ok) throw 0; packs[id].bin = await r.arrayBuffer(); } catch { delete packs[id]; }
+}
+// 목소리 파일은 커서 놀이를 막지 않게 뒤에서 하나씩 받아 둔다. 다 받으면 인터넷 없이도 모든 친구가 말한다
+export async function keepVoices() {
+  try {
+    const f = Object.values((await loadIndex()).files || {}), c = await caches.open('rainbow-voice'); for (const q of await c.keys()) if (!f.includes(q.url.split('/').pop())) await c.delete(q);
+    for (const n of f) if (!(await c.match(`voice/${n}`))) { const r = await fetch(`voice/${n}`); if (r.ok && !(await c.match(`voice/${n}`))) await c.put(`voice/${n}`, r); }
+  } catch { /* 인터넷이 없으면 다음에 켤 때 이어서 받는다 */ }
 }
 export const packReady = (id) => !!packs[id]?.bin;
 export const inPack = (id, text) => !!(packReady(id) && cut(norm(text), (k) => packs[id].ix[k]));
 function packParts(text) {
   const id = who.id || store.cur || 'mong', P = packs[id]; if (!P) { loadPack(id); return null; } if (!P.bin) return null;
   const keys = cut(norm(text), (k) => P.ix[k]); return keys && keys.map((k) => async () => {
-    if (!P.buf[k]) { const [o, n] = P.ix[k], ab = P.bin.slice(o, o + n), c = ensure(); if (!c) return null; const buf = await new Promise((a, b) => { const p = c.decodeAudioData(ab, a, b); if (p && p.then) p.then(a, b); }).catch(() => null); if (!buf) return null; P.buf[k] = { buf, gain: 1 }; }
+    if (!P.buf[k]) { const [o, n] = P.ix[k], ab = P.bin.slice(o, o + n), c = ensure(); if (!c) return null; const buf = await new Promise((a, b) => { const p = c.decodeAudioData(ab, a, b); if (p && p.then) p.then(a, b); }).catch(() => null); if (!buf) return null; P.buf[k] = { buf, gain: 1 }; const old = Object.keys(P.buf); if (old.length > 70) delete P.buf[old[0]]; }
     return P.buf[k];
   });
 }

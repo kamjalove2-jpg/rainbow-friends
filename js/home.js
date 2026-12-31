@@ -1,10 +1,12 @@
 // 집: 알 고르기, 부화, 돌보기, 성장, 친구 도감
-import { store, pet, newPet, passTime, change, save, COST, leftSec, today } from './store.js';
+import { store, needStudy, studyGap, mark, weigh, pet, newPet, passTime, change, save, COST, leftSec, today } from './store.js';
 import { sfx, hush, speak, unlock, loadPack } from './audio.js';
-import { h, btn, screen, $ui, $over, view, say, bubble, modal, thumb, petName, hideBubble, toast, josa } from './ui.js';
-import { PETS, IDS, SOON } from './pets.js';
+import { h, btn, screen, $ui, $over, view, say, bubble, modal, thumb, petName, hideBubble, toast, josa, choose, shuffle } from './ui.js';
+import { PETS, IDS } from './pets.js';
 import { RAINBOW } from './rig.js';
-import { feed, wash, magic, balls } from './games.js';
+import { feed, wash, magic, balls, pool } from './games.js';
+import { drawMenu } from './draw.js';
+import { BY } from './data.js';
 import { iceShop } from './ice.js';
 import { parentGate } from './parent.js';
 
@@ -67,13 +69,13 @@ export function goHome(pts = 0) {
     const care = [['food', '🍎', '밥', feed], ['clean', '🫧', '목욕', wash], ['magic', '✨', '마법', magic], ['fun', '🎈', '놀기', balls], ['energy', '🌙', '잠', sleep]]
       .filter(([k]) => k !== 'magic' || store.settings.write).map(([k, e, n, f]) => { const b = btn('care', [h('span', {}, e), n], () => { hush(); f(); }); b.dataset.k = k; return b; });
     const act = (e, n, a) => btn('sq', e, () => { if (view.act && view.act.n === 'special') return; stop(); view.play(a); sfx(a === 'jump' ? 'jump' : a === 'spin' ? 'magic' : 'stroke'); change('fun', 1); if (a === 'wave') say(store.child ? `${callName(store.child)}, 안녕!` : '안녕!'); if (a === 'dance') tune(s); }, n);
-    const sp = btn('sq sp' + (p.stage < 3 ? ' off' : ''), p.stage < 3 ? '🔒' : '🌈', () => { if (p.stage < 3) { view.play('think'); return say('다 크면 필살기를 보여줄게!'); } if (view.act?.n === 'special') return; stop(); view.play('special'); sfx('magic'); say(SPECIAL[store.cur]); s.later(() => sfx('grow'), 1100); }, '필살기');
+    const sp = btn('sq sp' + (p.stage < 3 ? ' off' : ''), p.stage < 3 ? '🔒' : '🌈', () => { if (p.stage < 3) { view.play('think'); return say('다 크면 필살기를 보여줄게!'); } if (view.act?.n === 'special') return; stop(); view.play('special'); sfx('magic'); say(SPECIAL[store.cur] || PETS[store.cur].special); s.later(() => sfx('grow'), 1100); }, '필살기');
     const gear = btn('sq', '⚙️', parentGate, '부모 모드'), bk = btn('sq', '📖', book, '친구 도감');
     let toy = null; const stop = () => { if (!toy) return; const t = toy; toy = null; t.live = false; t.end(); view.hid = false; const d = $ui.querySelector('.dock'); if (d) d.hidden = false; if (['hide', 'hold', 'fiveL', 'fiveR'].includes(view.act?.n)) view.act = null; };
-    const TA = TALENT[store.cur], MENU = [['ice', '🍦', '아이스크림 가게'], ['ball', '⚽', '공놀이'], ['five', '✋', '하이파이브'], ['seek', '🌳', '숨바꼭질'], ['mimic', '🕺', '따라 춤추기'], ['tickle', '🪶', '간지럼 참기'], ['bubble', '🧼', '비눗방울'], ['peek', '🙈', '까꿍'], ['talent', TA.icon, TA.name]];
+    const TA = TALENT[store.cur] || PETS[store.cur].talent, MENU = [['draw', '🎨', '그림 그리기'], ['ice', '🍦', '아이스크림 가게'], ['ball', '⚽', '공놀이'], ['five', '✋', '하이파이브'], ['seek', '🌳', '숨바꼭질'], ['mimic', '🕺', '따라 춤추기'], ['tickle', '🪶', '간지럼 참기'], ['bubble', '🧼', '비눗방울'], ['peek', '🙈', '까꿍'], ['talent', TA.icon, TA.name], ['quiz', '🔎', '글자 찾기']];
     const go = (k) => { if (view.act?.n === 'special') return; hush(); PLAY[k](); };
     const menu = () => { stop(); hush(); const m = modal(h('h2', {}, '뭐 하고 놀까?'), h('div', { class: 'plays' }, MENU.map(([k, e, n]) => btn('', [h('span', {}, e), n], () => { m.close(); go(k); }))), btn('sq', '✕', () => m.close(), '닫기')); m.el.firstChild.classList.add('book'); speak('뭐 하고 놀까?'); };
-    const toys = ['ice', 'ball', 'five', 'talent'].map((k) => { const [, e, n] = MENU.find((q) => q[0] === k), b = btn('sq', e, () => go(k), n); b.dataset.k = k; return b; }); { const b = btn('sq more', '🎪', menu, '놀이 더 보기'); b.dataset.k = 'more'; toys.push(b); }
+    const toys = ['draw', 'ice', 'ball', 'talent'].map((k) => { const [, e, n] = MENU.find((q) => q[0] === k), b = btn('sq', e, () => go(k), n); b.dataset.k = k; return b; }); { const b = btn('sq more', '🎪', menu, '놀이 더 보기'); b.dataset.k = 'more'; toys.push(b); }
     $ui.append(h('div', { class: 'top' }, h('div', { class: 'gs' }, gs), h('div', { class: 'gs', style: 'flex-direction:column;width:auto' }, gear, bk)), mid, h('div', { class: 'acts' }, act('👋', '인사', 'wave'), act('🦘', '점프', 'jump'), act('🎵', '춤', 'dance'), act('🌀', '한 바퀴', 'spin'), sp), h('div', { class: 'acts left' }, toys), h('div', { class: 'dock' }, care));
     const paint = () => {
       swap.hidden = !half(p);
@@ -89,7 +91,7 @@ export function goHome(pts = 0) {
       const now = performance.now(); taps = now - lastTap < 900 ? taps + 1 : 1; lastTap = now;
       if (taps >= 5) { taps = 0; view.play('laugh'); sfx('giggle'); s.later(() => sfx('giggle'), 700); view.spark('star', x, y, 12); say('깔깔깔, 그만 간지럽혀!'); return loved(); }
       if (z === 'belly' && Math.random() < 0.3) { view.play('fart'); sfx('fart'); s.later(() => view.spark('text', view.box.x - view.box.r * 0.5, view.box.y + view.box.r * 0.5, 4, { text: '💨', v: 120, a: 2.8, up: 10, g: -10, s: 34 }), 620); say('뿡! 헤헤, 방귀 나왔다!'); return loved(); }
-      const T = TOUCH[z]; if (T) { view.play(T.act); sfx(T.sfx); view.spark(T.fx, x, y, 6, { v: 90, up: 90, s: 13 }); say(T[store.cur] || T.say); return loved(); }
+      const T = TOUCH[z]; if (T) { view.play(T.act); sfx(T.sfx); view.spark(T.fx, x, y, 6, { v: 90, up: 90, s: 13 }); say(T[store.cur] || PETS[store.cur].say?.[z] || T.say); return loved(); }
       if (z === 'head') { view.play('love'); sfx('stroke'); view.spark('heart', x, y, 6, { v: 80, up: 110, g: -30, s: 16, col: '#ff6b9d' }); if (Math.random() < 0.4) say('헤헤, 좋아!'); } else if (z === 'cheek') { view.play('cheek'); sfx('pop'); view.spark('heart', x, y, 3, { v: 60, up: 90, g: -20, s: 13, col: '#ff9cc6' }); if (Math.random() < 0.4) say('볼이 말랑말랑!'); } else { view.play('tickle'); sfx('giggle'); view.spark('star', x, y, 5); if (Math.random() < 0.4) say('하하, 간지러워!'); } loved();
     };
     view.onPet = (x, y) => { view.spark('heart', x, y - 20, 4, { v: 70, up: 120, g: -30, s: 18, col: '#ff6b9d' }); sfx('stroke'); loved(); };
@@ -106,7 +108,9 @@ export function goHome(pts = 0) {
     const loved = (n = 1) => { change('fun', 3 * n); const a = (petN / 8) | 0; petN += n; if (((petN / 8) | 0) > a) give(1); paint(); save(); };
     // 같이 놀기: 한 번에 하나만. toy.tap이 있으면 캐릭터를 누를 때 그쪽이 먼저 반응한다
     const start = (o) => { stop(); toy = { age: 0, live: true, end() {}, ...o }; if (o.wide) $ui.querySelector('.dock').hidden = true; return toy; };
-    const done = (line, n = 3) => { stop(); view.play('happy'); sfx('win'); view.spark('star', view.box.x, view.box.y, 18, { v: 240 }); say(line); loved(n); };
+    const done = (line, n = 3) => { stop(); view.play('happy'); sfx('win'); view.spark('star', view.box.x, view.box.y, 18, { v: 240 }); say(line); loved(n); study(3200); };
+    // 오늘 공부가 정한 비중보다 적으면 놀이 뒤에 글자 문제를 하나 낸다
+    const study = (ms) => { if (store.settings.listen && needStudy() && performance.now() - quizAt > 15000) s.later(() => { if (!toy && !$over.children.length && needStudy() && view.act?.n !== 'special' && $ui.querySelector('.acts')) PLAY.quiz(Math.max(1, Math.min(3, Math.round(studyGap() / 7)))); }, ms); };
     const el = (cls, t, aria, fn) => { const b = h('button', { class: cls, 'aria-label': aria, onpointerdown: (e) => { e.preventDefault(); fn(); }, onkeydown: (e) => { if (e.key === 'Enter') fn(); } }, t); $ui.append(b); return b; };
     const PLAY = {
       ball() {
@@ -157,9 +161,18 @@ export function goHome(pts = 0) {
         let n = 0; const fill = h('i'), bar = h('div', { class: 'bar', style: '--c:#ff8fc4' }, fill), me = start({ wide: true, end: () => bar.remove(), tap: () => { n++; me.age = 0; sfx('bub'); view.spark('text', view.box.x, view.box.y, 1, { text: '🪶', v: 90, up: 60, s: 34, spread: 90 }); fill.style.width = (n / 14) * 100 + '%'; if (n === 5) say('으으, 참을 거야!'); if (n === 10) say('푸흡, 못 참겠어!'); if (n >= 14) { stop(); view.play('laugh'); sfx('giggle'); s.later(() => sfx('giggle'), 700); view.confetti(); say('푸하하하! 내가 졌다!'); loved(4); } } });
         $ui.append(bar); view.play('hold'); say('간지럼 참기! 나를 간질여 봐!');
       },
-      talent() { stop(); const t = TALENT[store.cur]; view.play(t.act); sfx(t.sfx); say(t.say); loved(); },
+      talent() { stop(); view.play(TA.act); sfx(TA.sfx); say(TA.say); loved(); },
+      draw() { stop(); drawMenu(); },
+      // 글자 찾기: 듣고 고르기. 많이 맞힌 자음은 낱말의 첫소리를 묻는다
+      quiz(left = 1) {
+        const all = pool().filter((x) => BY[x]), id = weigh(all), L = BY[id], n = store.settings.level === 'easy' ? 3 : 4, first = L.kind === 'c' && (store.stats[id]?.ok || 0) >= 2, bar = $ui.querySelector('.mid');
+        const wrongs = shuffle(all.filter((x) => x !== id && (!first || BY[x].kind === 'c'))).slice(0, n - 1), tell = () => speak(first ? `${L.word}, 무슨 글자로 시작할까?` : `${L.say}, 어디 있을까?`), ask = h('div', { class: 'ask b', onclick: tell }, first ? [L.emoji, L.word] : '한 글자만 찾아 줘!', '🔊');
+        const me = start({ wide: true, end: () => { box.remove(); ask.remove(); bar.hidden = false; view.study = 0; } }); bar.hidden = true; view.study = 1; view.play('think'); quizAt = performance.now();
+        const box = choose(s, shuffle([id, ...wrongs]).map((v) => ({ v, html: v, label: BY[v].say })), id, { wrong: (it) => { me.age = 0; speak(`이건 ${BY[it.v].say}. ${L.say}, 찾아보자`); }, ok: (miss) => { mark(id, !miss); sfx('win'); view.play('happy'); view.confetti(); say(`${id}! ${L.word}!`, `${L.say}! ${L.word}!`); s.later(() => { if (!me.live) return; stop(); loved(2); if (left > 1) PLAY.quiz(left - 1); }, 2200); } });
+        if (!view.land) ask.style.top = '112px'; $ui.append(ask); if (first) tell(); else { speak('한 글자만 찾아 줘!'); s.later(() => { if (me.live) tell(); }, 1700); }
+      },
     };
-    const invite = () => { const [k, t] = pick([['ice', '아이스크림 가게 열까?'], ['ball', '공놀이 할래?'], ['five', '하이파이브 할래?'], ['more', '숨바꼭질 할래?'], ['more', '나랑 춤출래?']]), b = toys.find((q) => q.dataset.k === k); say(t); view.play('wave'); b.classList.add('want'); s.later(() => b.classList.remove('want'), 7000); };
+    const invite = () => { const [k, t] = pick(needStudy() ? [['draw', '그림 그리기 할래?'], ...(store.settings.write ? [['magic', '글자를 써 볼까?']] : [])] : [['draw', '그림 그리기 할래?'], ['ice', '아이스크림 가게 열까?'], ['ball', '공놀이 할래?'], ['five', '하이파이브 할래?'], ['more', '숨바꼭질 할래?'], ['more', '나랑 춤출래?']]), b = [...toys, ...care].find((q) => q.dataset.k === k) || toys.at(-1); say(t); view.play('wave'); b.classList.add('want'); s.later(() => b.classList.remove('want'), 7000); };
     // 놀이 점수 → 무지개 조각
     const give = (n) => {
       if (p.stage >= 3) return; const need = COST[store.settings.grow] || 3; p.pts += n; let got = -1;
@@ -174,12 +187,13 @@ export function goHome(pts = 0) {
     };
     paint(); idle();
     if (pts && p.stage < 3) s.later(() => give(0), 500); else if (p.shards >= 7) s.later(grow, 800); else if (first) { first = false; s.later(() => { view.play('wave'); say(store.child ? `${callName(store.child)}, 보고 싶었어!` : hello()); }, 600); }
+    if (pts) study(p.shards >= 7 ? 9000 : 4200);
     s.paint = paint;
   });
 }
 const pick = (a) => a[(Math.random() * a.length) | 0];
 const hello = () => { const t = new Date().getHours(); return t >= 5 && t < 11 ? '좋은 아침이야!' : t >= 11 && t < 17 ? '반가워, 같이 놀자!' : '오늘도 재밌었어?'; };
-let taps = 0, lastTap = 0;
+let taps = 0, lastTap = 0, quizAt = -1e9;
 // 부위별 반응. 캐릭터마다 대사가 다르면 이름으로 적는다
 const TOUCH = {
   nose: { act: 'sneeze', sfx: 'sneeze', fx: 'dot', say: '에, 에, 에취!' },
@@ -224,6 +238,6 @@ export function book() {
   const cards = IDS.map((id) => { const q = store.pets[id];
     if (q && q.stage) return btn('', [thumb(id, q.stage - 1), q.name || PETS[id].name, h('small', {}, STAGE[q.stage])], () => { m.close(); store.cur = id; save(); goHome(); });
     return btn('', [thumb(id, 0, 'dim'), '?', h('small', {}, canHatch() ? '알을 깨워 줘!' : '아직 알이야')], () => { if (canHatch()) { m.close(); eggs(); } else { sfx('nope'); toast('무지개 칸을 반 채우면 만날 수 있어!'); speak('무지개 칸을 반 채우면 만날 수 있어!'); } }); });
-  const m = modal(h('h2', {}, '무지개 친구들'), h('div', { class: 'gal' }, cards), h('div', { class: 'gal', style: 'grid-template-columns:repeat(auto-fit,minmax(88px,1fr))' }, SOON.map((n) => h('div', { class: 'b soon' }, n, h('small', {}, '곧 만나!')))), btn('big', '닫기', () => m.close()));
+  const m = modal(h('h2', {}, '무지개 친구들'), h('div', { class: 'gal' }, cards), btn('big', '닫기', () => m.close()));
   m.el.firstChild.classList.add('book'); m.el.style.touchAction = 'pan-y'; m.el.querySelectorAll('*').forEach((e) => { e.style.touchAction = 'pan-y'; });
 }

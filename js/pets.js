@@ -1,9 +1,10 @@
 // 캐릭터 그리기. g = 0 아기, 1 어린이, 2 완전체
 import { RAINBOW as RB, frame, rot, child, light, dark, mix, star, boltShape, pt, proj, dir } from './rig.js';
+import { MORE } from './pets2.js';
 
 const D = Math.PI / 180;
 // 손가락으로 만질 수 있는 부위: [이름, 좌표계, 위치, 반지름, 앞에서만 보이는지]
-const spots = (p, list) => { p.spots = list.filter(([, f, , , front]) => !front || dir(f, [0, 0, 1])[2] > 0.25).map(([n, f, v, r]) => { const q = proj(pt(f, v)); return [n, q[0], q[1], r]; }); };
+export const spots = (p, list) => { p.spots = list.filter(([, f, , , front]) => !front || dir(f, [0, 0, 1])[2] > 0.25).map(([n, f, v, r]) => { const q = proj(pt(f, v)); return [n, q[0], q[1], r]; }); };
 
 // ---- 얼굴 부품 ----
 function eye(c, p, o) {
@@ -53,10 +54,10 @@ function mouth(c, p, s = 1, fang = 0) {
   }
 }
 const cheek = (col) => (c) => { const g = c.createRadialGradient(0, 0, 1, 0, 0, 10); g.addColorStop(0, col); g.addColorStop(1, col + '00'); c.fillStyle = g; c.beginPath(); c.ellipse(0, 0, 10, 7, 0, 0, 7); c.fill(); };
-const smudge = (c) => { c.fillStyle = 'rgba(120,85,50,.42)'; [[0, 0, 9, 6], [7, 5, 5, 4], [-7, 4, 4, 3]].forEach(([x, y, a, b]) => { c.beginPath(); c.ellipse(x, y, a, b, 0.3, 0, 7); c.fill(); }); };
-const goldStar = (r) => (c) => { star(c, r); c.lineJoin = 'round'; c.strokeStyle = '#b9770e'; c.lineWidth = 2.6; c.stroke(); c.fillStyle = '#ffd43b'; c.fill(); c.fillStyle = '#fff3bf'; c.save(); c.translate(-r * 0.15, -r * 0.15); star(c, r * 0.45); c.fill(); c.restore(); };
+export const smudge = (c) => { c.fillStyle = 'rgba(120,85,50,.42)'; [[0, 0, 9, 6], [7, 5, 5, 4], [-7, 4, 4, 3]].forEach(([x, y, a, b]) => { c.beginPath(); c.ellipse(x, y, a, b, 0.3, 0, 7); c.fill(); }); };
+export const goldStar = (r) => (c) => { star(c, r); c.lineJoin = 'round'; c.strokeStyle = '#b9770e'; c.lineWidth = 2.6; c.stroke(); c.fillStyle = '#ffd43b'; c.fill(); c.fillStyle = '#fff3bf'; c.save(); c.translate(-r * 0.15, -r * 0.15); star(c, r * 0.45); c.fill(); c.restore(); };
 
-function face(r, head, p, o) {
+export function face(r, head, p, o) {
   const { lon = 23, lat = -2, mLat = -26, mPart = head, mLon = 0 } = o;
   for (const s of [-1, 1]) {
     r.decal(head, s * (lon + 17) * D, (lat - 17) * D, cheek(o.cheek || '#ff8fb1'));
@@ -213,6 +214,6 @@ export const PETS = {
     name: '별하', kind: '오로라 갈기 유니콘', draw: star3, food: ['🍎', '사과'], foods: [['🍎', '사과'], ['🥕', '당근'], ['🍓', '딸기']], yaw: 0.5, h: [186, 200, 214],
     sky: ['#c9a7ff', '#ffd1ec', '#fff3d6'], hill: ['#f3c6ee', '#c8b2f5', '#9fd8c9'], night: ['#231a56', '#4e3a97', '#a06cc0'], egg: ['#fff0fb', '#d38bff'], hi: '반가워! 내 갈기 예쁘지',
   },
+  ...MORE,
 };
 export const IDS = Object.keys(PETS);
-export const SOON = ['퐁퐁이', '말랑냥', '도토룡', '프리즘', '가온', '나래', '노을이'];
