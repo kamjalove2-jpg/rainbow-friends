@@ -1,5 +1,5 @@
-// 두 번째 친구들 7마리. 그리는 방식은 pets.js와 같다 (g = 0 아기, 1 어린이, 2 완전체)
-import { RAINBOW as RB, rot, child, light, dark, star, pt, proj } from './rig.js';
+// 두 번째 친구들 8마리. 그리는 방식은 pets.js와 같다 (g = 0 아기, 1 어린이, 2 완전체)
+import { RAINBOW as RB, rot, child, light, dark, mix, star, pt, proj } from './rig.js';
 import { face, spots, smudge, goldStar } from './pets.js';
 
 const D = Math.PI / 180, S = Math.sin, C = Math.cos;
@@ -250,6 +250,42 @@ function noeul(r, p, g) {
   spots(p, [['nose', H, [0, -109, 58], 15, 1], ['handL', B, [-60 - p.al * 8, -56 - p.al * 54, 4], 20], ['handR', B, [60 + p.ar * 8, -56 - p.ar * 54, 4], 20], ['foot', B, [-16, -5, 16], 15], ['foot', B, [16, -5, 16], 15], ['ear', H, [0, -160 - hl * 0.8, -2], 23], ['tail', B, [-S(op * N * 0.4) * L * 0.8, -34 - C(op * N * 0.4) * L * 0.8, -50], 25], ['tail', B, [S(op * N * 0.4) * L * 0.8, -34 - C(op * N * 0.4) * L * 0.8, -50], 25]]);
 }
 
+// ---- 무무: 다리가 일곱 빛깔로 꼬물거리는 아기 문어 ----
+function mumu(r, p, g) {
+  const B = p.B, t = p.t, c = r.c, ln = '#9a4f9e', n = [0.9, 1, 1.05][g], jig = S(t * 2.6) * 1.6 + p.sway * 2;
+  // 기분이 좋으면 몸 색이 무지개로 바뀐다
+  const hot = p.eye === 'happy' || p.eye === 'spark', q = ((t * 1.6) % 7 + 7) % 7, i0 = q | 0, W = hot ? mix(light(RB[i0], 0.42), light(RB[(i0 + 1) % 7], 0.42), q - i0) : '#ffa9d6';
+  const H = child(B, rot(p.hy * 0.7, p.hp * 0.7, p.hr * 0.8), [0, -50, 0]), R = [(66 + jig * 0.5) * n, (57 - jig * 0.5) * n, (60 + jig * 0.5) * n], P = [0, -98, 0];
+  // 다리 8개. 앞 바깥쪽 두 개는 손으로도 쓴다. p.leg = 세고 있는 다리 수
+  const tip = [], ang = [-20, 20, -58, 58, -100, 100, -146, 146], cols = [...RB, '#ff8fd0'];
+  ang.forEach((A, i) => {
+    const a = A * D, s = Math.sign(A), arm = i === 2 ? p.al : i === 3 ? p.ar : 0, l = p.leg ? (i < p.leg ? (i === p.leg - 1 ? 0.95 : 0.5) : 0) : arm, st = p.step * s > 0 && i % 2 ? Math.abs(p.step) * 10 : 0, far = Math.abs(A) > 90 ? 1.12 : 1, out = s * (48 + (i >> 1) * 7);
+    const at = (u) => { const w = S(t * 2.7 + i * 1.7 - u * 3) * 5 * u, d = (30 + 54 * u) * far * n, k = l * Math.min(1, u * 1.6), x = S(a) * d, z = C(a) * d * 0.92; return [x + (out + s * 34 * u - x) * k + w, -50 + 40 * S(Math.min(1, u * 1.35) * 1.57) - (u > 0.72 ? ((u - 0.72) / 0.28) ** 1.4 * 17 : 0) - l * 88 * u ** 1.4 - st * u, z + (14 - z) * k]; };
+    const pts = Array.from({ length: 15 }, (_, k) => { const u = k / 14, v = pt(B, at(u)), o = proj(v); return [o[0], o[1], (17 - 10 * u + (u > 0.85 ? 1.5 : 0)) * n * o[2], v[2]]; }), col = cols[i], f = (j, e) => { c.beginPath(); c.moveTo(pts[j][0], pts[j][1]); c.lineTo(pts[j + 1][0], pts[j + 1][1]); c.lineWidth = Math.max(1, pts[j][2] * 2 + e); c.stroke(); };
+    tip[i] = at(0.95);
+    r.add(pts.reduce((m, o) => m + o[3], 0) / 15 - 4, () => {
+      c.lineCap = c.lineJoin = 'round'; c.strokeStyle = dark(col, 0.42); for (let j = 0; j < 14; j++) f(j, 2.6); c.strokeStyle = light(col, 0.12); for (let j = 0; j < 14; j++) f(j, -2.6);
+      c.globalAlpha = 0.5; c.fillStyle = '#fff'; for (const j of [6, 9, 12]) { c.beginPath(); c.arc(pts[j][0] - pts[j][2] * 0.3, pts[j][1] - pts[j][2] * 0.32, pts[j][2] * 0.27, 0, 7); c.fill(); } c.globalAlpha = 1;
+    });
+  });
+  // 말랑한 머리
+  r.ball(B, [0, -54, 0], [40 * n, 24, 37 * n], W, { line: ln, bias: 2 });
+  const head = r.ball(H, P, R, W, { line: ln, bias: 8, gloss: 0.75 });
+  for (const [lo, la, z] of [[-52, 40, 7], [-34, 56, 4.6], [50, 46, 5.6], [72, 24, 4.4], [-78, 18, 5], [150, 30, 9], [-150, 10, 7], [180, -10, 6]]) r.decal(head, lo * D, la * D, (k) => { k.fillStyle = dark(W, 0.14); k.beginPath(); k.ellipse(0, 0, z, z * 0.8, 0, 0, 7); k.fill(); });
+  if (p.dirty) { r.decal(head, -0.9, -0.3, smudge); r.decal(head, 0.75, 0.5, smudge); }
+  face(r, head, p, { lon: 25, lat: -3, mLat: -19, cheek: '#ff5f9e', eye: { w: 12.5, h: 16, col: '#7a4fe0', lid: W }, ms: 0.95 });
+  const top = P[1] - R[1];
+  // 어린이: 조개 머리핀, 완전체: 진주 왕관
+  if (g === 1) r.decal(head, 42 * D, 42 * D, (k) => { k.lineJoin = 'round'; k.strokeStyle = '#a8621c'; k.lineWidth = 2.4; k.fillStyle = '#ffe08a'; k.beginPath(); k.moveTo(0, 12); for (let i = 0; i <= 5; i++) { const b = -2.75 + i * 0.47; k.quadraticCurveTo(C(b - 0.2) * 19, 3 + S(b - 0.2) * 19, C(b) * 16, 3 + S(b) * 16); } k.closePath(); k.fill(); k.stroke(); k.lineWidth = 1.8; for (const x of [-8, 0, 8]) { k.beginPath(); k.moveTo(0, 10); k.lineTo(x, -8); k.stroke(); } });
+  if (g === 2) {
+    r.ring(H, top + 13, 40, 38, 11, ['#ffe066', '#fab005'], { z: 42, line: '#a86a08', sag: 5 });
+    for (let i = 0; i < 8; i++) { const a = i * 45 * D, x = S(a) * 39, z = C(a) * 37, hi = i % 2 ? 15 : 24; cone(r, H, [x, top + 9, z], [x * 1.1, top + 9 - hi, z * 1.1], 7.5, '#ffd43b', { line: '#a86a08', bias: 10 }); r.ball(H, [x * 1.11, top + 6 - hi, z * 1.11], i % 2 ? 4.6 : 6.4, '#fdf4ff', { line: '#a78bb8', gloss: 0.9, bias: 12 }); }
+    for (let i = 0; i < 5; i++) { const a = t * 0.7 + i * 1.257; r.ball(B, [C(a) * 104, -92 + S(t * 1.3 + i * 2) * 30, -30 - Math.abs(S(a)) * 40], 6 + (i % 3) * 1.6, '#bfeaff', { line: '#6fb6e0', gloss: 0.9 }); }
+  }
+  p.headAt = [H, P, 62 * n];
+  spots(p, [['nose', H, [0, -84, 58 * n], 11, 1], ['handL', B, tip[2], 20], ['handR', B, tip[3], 20], ['foot', B, tip[0], 17], ['foot', B, tip[1], 17], ['ear', H, [0, top + 4, 0], 24], ['tail', B, tip[4], 19], ['tail', B, tip[5], 19]]);
+}
+
 // 캐릭터별 대사(say)와 장기(talent)는 여기에 함께 적는다. voice/ 의 대사와 글자가 같아야 목소리가 나온다
 export const MORE = {
   pong: {
@@ -286,6 +322,11 @@ export const MORE = {
     name: '노을이', kind: '긴 꼬리깃 무지개 새', draw: noeul, foods: [['🌽', '옥수수'], ['🍇', '포도'], ['🍉', '수박']], yaw: -0.15, h: [182, 192, 204], mark: '♪',
     sky: ['#ff8f8f', '#ffc48a', '#ffefc0'], hill: ['#f0a37a', '#d98a78', '#a87a9a'], night: ['#2b1450', '#70306c', '#e0705a'], egg: ['#fff4e0', '#ff9f5a'], hi: '짹짹! 나는 노을에서 왔어',
     special: '무지개 깃털 폭풍!', say: { ear: '내 머리 깃털 멋지지?', tail: '꼬리 깃털이 활짝!' }, talent: { act: 'soar', sfx: 'chirp', icon: '🪽', name: '훨훨 날기', say: '훨훨, 하늘로 날아간다!' },
+  },
+  mumu: {
+    name: '무무', kind: '꼬물꼬물 무지개 문어', draw: mumu, foods: [['🦐', '새우'], ['🐚', '조개'], ['🍓', '딸기']], yaw: 0.12, h: [166, 172, 196], mark: '◎',
+    sky: ['#7fd8f0', '#c9f3fa', '#fff3fb'], hill: ['#a9e8dc', '#7fd6cf', '#f5dca6'], night: ['#0f1c52', '#2f3f94', '#8a6cc8'], egg: ['#fff0fa', '#ff8fd0'], hi: '뿌우! 나는 꼬물꼬물 문어야',
+    special: '무지개 물감 팡팡!', say: { ear: '내 머리 말랑말랑하지?', tail: '다리가 꼬물꼬물!' }, talent: { act: 'ink', sfx: 'ink', icon: '🐙', name: '뿌우 물감', say: '뿌우! 무지개 물감이다!', count: 8 },
   },
 };
 for (const P of Object.values(MORE)) P.food = P.foods[0];

@@ -8,6 +8,7 @@ import { feed, wash, magic, balls, pool } from './games.js';
 import { drawMenu } from './draw.js';
 import { BY } from './data.js';
 import { iceShop } from './ice.js';
+import { COUNT } from './nums.js';
 import { parentGate } from './parent.js';
 
 const STAGE = ['알', '아기', '어린이', '완전체'];
@@ -41,7 +42,7 @@ export function hatch(id) {
       if (n === 6) s.later(() => {
         const p = store.pets[id]; Object.assign(p, { stage: 1, last: Date.now() }); save();
         view.white = 1.4; view.set(id, 0); view.mood = 'spark'; sfx('grow'); view.confetti(); view.play('happy'); $ui.replaceChildren();
-        s.later(() => say(PETS[id].hi), 900); s.later(() => naming(id, () => goHome()), 4200);
+        s.later(() => say(PETS[id].hi), 900); s.later(() => { view.play('wave'); say(`내 이름은 ${PETS[id].name}!`); }, 4000); s.later(() => naming(id, () => goHome()), 6600);
       }, 700);
     };
   });
@@ -161,7 +162,13 @@ export function goHome(pts = 0) {
         let n = 0; const fill = h('i'), bar = h('div', { class: 'bar', style: '--c:#ff8fc4' }, fill), me = start({ wide: true, end: () => bar.remove(), tap: () => { n++; me.age = 0; sfx('bub'); view.spark('text', view.box.x, view.box.y, 1, { text: '🪶', v: 90, up: 60, s: 34, spread: 90 }); fill.style.width = (n / 14) * 100 + '%'; if (n === 5) say('으으, 참을 거야!'); if (n === 10) say('푸흡, 못 참겠어!'); if (n >= 14) { stop(); view.play('laugh'); sfx('giggle'); s.later(() => sfx('giggle'), 700); view.confetti(); say('푸하하하! 내가 졌다!'); loved(4); } } });
         $ui.append(bar); view.play('hold'); say('간지럼 참기! 나를 간질여 봐!');
       },
-      talent() { stop(); view.play(TA.act); sfx(TA.sfx); say(TA.say); loved(); },
+      talent() {
+        stop(); view.play(TA.act); sfx(TA.sfx); say(TA.say); loved(); if (!TA.count || !store.settings.num) return;
+        // 문어 다리 세기: 톡 누르면 하나씩 들고, 가만히 있으면 혼자 천천히 센다
+        let n = 0, ready = false, wait = 0; const num = h('span', { class: 'n' }, '0'), ask = h('div', { class: 'ask b' }, '🐙', num), bar = $ui.querySelector('.mid'), me = start({ wide: true, end: () => { ask.remove(); bar.hidden = false; view.leg = 0; view.study = 0; }, tap: () => next() });
+        const next = () => { if (!me.live || !ready || n >= TA.count) return; ready = false; clearTimeout(wait); n++; me.age = 0; view.leg = n; num.textContent = n; sfx('count', n - 1); view.spark('star', view.box.x, view.box.y - view.box.r, 8); say(`${n}!`, `${COUNT[n]}!`); s.later(() => { if (!me.live) return; if (n >= TA.count) return s.later(() => { if (me.live) { mark('n' + n, true); done('다리가 여덟 개!'); } }, 700); ready = true; wait = s.later(next, 1900); }, 700); };
+        s.later(() => { if (!me.live) return; bar.hidden = true; if (!view.land) ask.style.top = '112px'; $ui.append(ask); view.study = 0.8; say('내 다리를 같이 세어 보자!'); s.later(() => { ready = true; wait = s.later(next, 1500); }, 1900); }, 3100);
+      },
       draw() { stop(); drawMenu(); },
       // 글자 찾기: 듣고 고르기. 많이 맞힌 자음은 낱말의 첫소리를 묻는다
       quiz(left = 1) {

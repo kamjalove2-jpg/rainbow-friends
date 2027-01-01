@@ -60,6 +60,7 @@ export function sfx(n, i = 0) {
     case 'boing': for (let k = 0; k < 4; k++) tone(190, k * 0.9 + 0.12, 0.32, 'sine', 0.32, 760); break;
     case 'roar': tone(170, 0.75, 0.9, 'sawtooth', 0.2, 80); tone(120, 0.75, 1, 'square', 0.1, 60); noise(0.75, 0.9, 0.5, 420); break;
     case 'robot': [880, 440, 660, 1320, 550, 990, 440, 1100, 660, 880].forEach((f, k) => tone(f, k * 0.35, 0.1, 'square', 0.08)); break;
+    case 'ink': tone(190, 0.1, 0.8, 'triangle', 0.16, 330); for (let k = 0; k < 9; k++) tone(420 + Math.random() * 500, 0.95 + k * 0.15, 0.13, 'sine', 0.16, 1200); break;
     case 'fire': noise(0.7, 1.7, 0.6, 700, 0.6); tone(220, 0.7, 1.6, 'sine', 0.1, 520); break;
     case 'chirp': for (let k = 0; k < 6; k++) tone(1500 + (k % 3) * 260, k * 0.32, 0.12, 'sine', 0.16, 2300); break;
     case 'stamp': tone(260, 0, 0.09, 'sine', 0.4, 120); tone(1175, 0.06, 0.18, 'triangle', 0.18); break;

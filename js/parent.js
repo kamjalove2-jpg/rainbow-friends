@@ -1,6 +1,6 @@
 // 부모 모드
 import { store, save, replaceAll, reset, pet, today, leftSec, saveOk, studyShare } from './store.js';
-import { h, btn, modal, $over, view, screen, $ui, toast, thumb } from './ui.js';
+import { h, btn, modal, $over, view, screen, $ui, toast, thumb, petName } from './ui.js';
 import { sfx, hush, speak, koVoices, pickVoice, applyVolume, addClip, clipCount } from './audio.js';
 import { PETS, IDS } from './pets.js';
 import { ORDER } from './data.js';
@@ -25,7 +25,7 @@ export function parent() {
   const draw = () => {
     const p = pet(), used = Math.round((store.play[today()] || 0) / 60), left = leftSec();
     const name = h('input', { type: 'text', maxlength: 8, value: store.child, placeholder: '예: 하늘', 'aria-label': '아이 이름', oninput: (e) => { store.child = e.target.value.trim(); save(); } });
-    const pn = p && p.stage ? h('input', { type: 'text', maxlength: 8, value: p.name, 'aria-label': '캐릭터 이름', oninput: (e) => { p.name = e.target.value.trim(); save(); } }) : null;
+    const pn = p && p.stage ? h('input', { type: 'text', maxlength: 8, value: petName(), 'aria-label': '캐릭터 이름', oninput: (e) => { p.name = e.target.value.trim(); save(); } }) : null;
     const vs = koVoices(), voice = h('select', { 'aria-label': '목소리', onchange: (e) => { S.voice = e.target.value; save(); pickVoice(); speak('안녕! 나랑 놀자'); } }, h('option', { value: '' }, '자동'), vs.map((v) => h('option', { value: v.voiceURI, selected: v.voiceURI === S.voice }, v.name)));
     const st = (id, t) => { const s = store.stats[id] || { ok: 0, ng: 0 }, n = s.ok + s.ng; return h('div', { class: !n ? '' : s.ok >= 3 && s.ok > s.ng * 2 ? 'good' : s.ng >= s.ok && n > 1 ? 'weak' : '' }, t, h('small', {}, n ? `${s.ok}/${n}` : '-')); };
     const file = (fn, multi) => { const i = h('input', { type: 'file', accept: '.json,application/json', hidden: true, onchange: async () => { try { await fn(i.files[0]); } catch (e) { toast(e.message || '읽을 수 없는 파일이에요'); } i.value = ''; } }); return i; };

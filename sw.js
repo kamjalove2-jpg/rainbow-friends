@@ -1,5 +1,5 @@
 // 인터넷 없이도 열리게 한다. 파일을 고친 뒤에는 VERSION을 올려야 아이패드에 새 버전이 보인다.
-const VERSION = 'rainbow-v3';
+const VERSION = 'rainbow-v4';
 const VOICE = 'rainbow-voice'; // 목소리 파일은 이름에 내용 표시가 붙어 있어 버전이 바뀌어도 다시 받지 않는다
 const ASSETS = ['./', 'index.html', 'style.css', 'manifest.webmanifest', 'fonts/jua.woff2',
   ...['app', 'home', 'games', 'parent', 'ui', 'view', 'rig', 'pets', 'store', 'audio', 'db', 'data', 'nums', 'trace', 'ice', 'pets2', 'draw'].map((n) => `js/${n}.js`),

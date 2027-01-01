@@ -1,6 +1,6 @@
 // 그림 그리기: 글자를 쓰면 그림으로 변해 색칠하는 글자 그림, 친구 색칠, 마음대로 그리기, 그림 전시회
 import { store, change, mark, weigh, save, needStudy } from './store.js';
-import { sfx, hush, speak } from './audio.js';
+import { sfx, hush, speak, who, loadPack } from './audio.js';
 import { h, btn, screen, $ui, view, say, modal, toast, josa, hideBubble } from './ui.js';
 import { PETS, IDS } from './pets.js';
 import { Rig, rot, frame, RAINBOW as RB, mix } from './rig.js';
@@ -40,8 +40,9 @@ function letterDraw(id) {
 function friendPick() {
   const ids = IDS.filter((i) => store.pets[i]?.stage), go = (id) => {
     const q = store.pets[id], sy = PETS[id].name[0], next = () => paint({ art: petArt(id, q.stage - 1), cap: q.name || PETS[id].name, intro: ['예쁘게 색칠해 줘!'] });
-    store.settings.write ? trace(syllableStrokes(sy), sy, josa(sy, '을', '를') + ' 써 보자!', () => { mark('s' + sy, true); next(); }) : next();
+    store.settings.write ? trace(syllableStrokes(sy), sy, josa(sy, '을', '를') + ' 써 보자!', () => { mark('s' + sy, true); next(); }, drawMenu, id) : next();
   };
+  ids.forEach(loadPack);
   if (ids.length < 2) return go(ids[0]);
   screen(() => {
     view.hid = true; speak('누구를 색칠할까?'); const box = h('div', { class: 'gal friends' }, ids.map((id) => { const c = petArt(id, store.pets[id].stage - 1); return btn('', [c, store.pets[id].name || PETS[id].name], () => { hush(); go(id); }); }));
@@ -50,9 +51,9 @@ function friendPick() {
 }
 
 // ---------- 글자 쓰기 ----------
-function trace(strokes, ch, line, then, leave = drawMenu) {
+function trace(strokes, ch, line, then, leave = drawMenu, by = null) {
   screen((s) => {
-    view.study = 1; view.mood = 'open'; const board = h('div', { class: 'board' }), tell = () => speak(line);
+    view.study = 1; view.mood = 'open'; const board = h('div', { class: 'board' }), tell = () => { who.id = by; speak(line); who.id = null; }; // by: 그 글자를 읽어 줄 친구
     const fit = () => { const W = innerWidth, H = innerHeight, land = W > H, z = land ? Math.min(H - 120, W * 0.54) : Math.min(W - 40, H * 0.54); view.place(land ? 0.22 : 0.5, land ? 0.86 : 0.965, land ? 0.42 : 0.25); board.style.cssText = `width:${z}px;height:${z}px;` + (land ? `right:${Math.max(84, W * 0.09)}px;top:${(H - z) / 2 + 26}px` : `left:${(W - z) / 2}px;top:${Math.max(92, H * 0.1)}px`); };
     fit(); addEventListener('resize', fit); s.off.push(() => removeEventListener('resize', fit));
     $ui.append(home(leave), h('div', { class: 'ask b', onclick: tell }, h('span', { class: 'n' }, ch), '🔊'), board); tell();
