@@ -1,5 +1,5 @@
 // 부모 모드
-import { store, save, replaceAll, reset, pet, today, leftSec, saveOk, studyShare } from './store.js';
+import { store, save, replaceAll, reset, pet, today, leftSec, saveOk, studyShare, daily, todayPlay } from './store.js';
 import { h, btn, modal, $over, view, screen, $ui, toast, thumb, petName } from './ui.js';
 import { sfx, hush, speak, koVoices, pickVoice, applyVolume, addClip, clipCount } from './audio.js';
 import { PETS, IDS } from './pets.js';
@@ -39,7 +39,7 @@ export function parent() {
       h('h2', {}, '놀이 시간'), row('하루 사용시간', `오늘 ${used}분 놀았어요` + (left === Infinity ? '' : ` · ${Math.max(0, Math.ceil(left / 60))}분 남음`), seg('limit', [[10, '10분'], [20, '20분'], [30, '30분'], [0, '제한 없음']], draw)),
       left !== Infinity && row('오늘만 더 놀기', null, pb('10분 추가', () => { store.bonus = { [today()]: (store.bonus[today()] || 0) + 10 }; save(); draw(); })),
       row('성장 속도', '하루 10분 기준: 빠름 2일, 보통 3일, 느림 5일쯤', seg('grow', [['fast', '빠름'], ['normal', '보통'], ['slow', '느림']])),
-      h('h2', {}, '학습'), row('공부 비중', `놀이가 부족한 만큼 짧은 글자 문제와 글자 그림을 권해요. 오늘은 ${Math.round(studyShare() * 100)}%쯤 공부했어요.`, seg('mix', [[15, '적게 15%'], [30, '보통 30%'], [45, '많이 45%']])), row('난이도', '쉬움은 힌트가 많고, 어려움은 획 순서까지 봐요.', seg('level', [['easy', '쉬움'], ['normal', '보통'], ['hard', '어려움']])),
+      h('h2', {}, '학습'), row('오늘의 글자', `쉬운 글자부터 하루에 하나씩 바뀌어요.${daily().review ? ` 어제의 글자 ${daily().review}도 복습해요.` : ''} 오늘의 놀이는 ${todayPlay()[1]}예요.`, h('b', { style: 'font-size:34px;color:#e8447f' }, daily().main)), row('공부 비중', `놀이가 부족한 만큼 짧은 글자 문제와 글자 그림을 권해요. 오늘은 ${Math.round(studyShare() * 100)}%쯤 공부했어요.`, seg('mix', [[15, '적게 15%'], [30, '보통 30%'], [45, '많이 45%']])), row('난이도', '쉬움은 힌트가 많고, 어려움은 획 순서까지 봐요.', seg('level', [['easy', '쉬움'], ['normal', '보통'], ['hard', '어려움']])),
       row('숫자 범위', '처음에는 1~3으로 시작해 조금씩 늘어나요.', seg('numMax', [[5, '1~5'], [10, '1~10']])),
       row('밥 주기 · 숫자 세기', null, seg('num', OX)), row('목욕 · 색깔', null, seg('color', OX)), row('마법 · 따라 쓰기', '끄면 마법 버튼이 사라져요.', seg('write', OX)), row('방울 · 듣고 찾기', null, seg('listen', OX)), row('글자 놀이에 숫자도 넣기', null, seg('digits', OX)),
       h('h2', {}, '배운 것'), h('p', { style: 'margin:0 0 10px;color:#6b5f8c' }, '한 번에 맞힌 횟수 / 전체. 초록은 익숙함, 분홍은 연습 중이에요.'),

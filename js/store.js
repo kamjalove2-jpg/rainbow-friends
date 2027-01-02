@@ -1,9 +1,10 @@
 // 저장: 이 기기의 브라우저 안에만 남는다.
+import { ORDER } from './data.js';
 const KEY = 'rainbow_v1';
 export const COST = { fast: 2, normal: 3, slow: 5 }; // 무지개 조각 하나에 필요한 놀이 점수
 export const newPet = () => ({ stage: 0, name: '', food: 70, fun: 70, clean: 90, energy: 90, shards: 0, pts: 0, last: Date.now(), asleep: false });
 const def = () => ({
-  child: '', cur: '', pets: {}, stats: {}, play: {}, mix: {}, bonus: {}, taught: 0,
+  child: '', cur: '', pets: {}, stats: {}, play: {}, mix: {}, bonus: {}, taught: 0, daily: null, stars: [],
   settings: { limit: 20, level: 'easy', grow: 'normal', sound: true, vol: 'loud', voice: '', clips: true, pack: true, mix: 30, numMax: 5, num: true, color: true, write: true, listen: true, digits: true },
 });
 let S;
@@ -44,10 +45,29 @@ export const needStudy = () => (store.play[today()] || 0) > 60 && studyShare() *
 export const leftSec = () => { const l = store.settings.limit; return l ? (l + (store.bonus[today()] || 0)) * 60 - (store.play[today()] || 0) : Infinity; };
 
 // 학습 기록: 맞힌 수, 틀린 수
-export function mark(id, ok) { const s = store.stats[id] || (store.stats[id] = { ok: 0, ng: 0 }); s[ok ? 'ok' : 'ng']++; save(); }
-// 자주 틀리거나 아직 덜 익힌 것이 조금 더 자주 나온다
+// d = 마지막으로 만난 날, w = 틀린 날(다른 날 다시 맞히면 지운다)
+export function mark(id, ok) { const s = store.stats[id] || (store.stats[id] = { ok: 0, ng: 0 }), t = today(); s[ok ? 'ok' : 'ng']++; s.d = t; if (!ok) s.w = t; else if (s.w && s.w !== t) delete s.w; save(); }
+const ago = (d) => Math.round((new Date(today()) - new Date(d)) / 864e5), okAll = (x) => (store.stats[x]?.ok || 0) + (store.stats['w' + x]?.ok || 0);
+
+// 오늘의 글자: 하루에 하나씩 쉬운 순서로 주인공이 되고, 어제의 주인공은 오늘 복습한다. 24개가 다 지나가면 처음부터 다시
+export function daily() {
+  const t = today(), old = store.daily; if (old?.date === t) return old;
+  let left = ORDER.filter((x) => !store.stars.includes(x)); if (!left.length) { store.stars = []; left = ORDER.filter((x) => x !== old?.main); }
+  const main = left.find((x) => okAll(x) < 2) || left[0]; store.stars.push(main);
+  store.daily = { date: t, main, review: old?.main || null, said: 0 }; save(); return store.daily;
+}
+// 요일마다 권하는 놀이(일~토). 넷째 칸은 부모 모드에서 꺼 두면 그림 그리기로 바꾸는 설정
+const PLAN = [['draw', '친구 색칠', '그림 그리기 할래?'], ['draw', '글자 그림', '그림 그리기 할래?'], ['food', '숫자 세며 밥 주기', '숫자를 세면서 밥 먹을까?', 'num'], ['magic', '마법 글자 쓰기', '글자를 써 볼까?', 'write'], ['quiz', '글자 찾기', '글자 찾기 할래?', 'listen'], ['clean', '색깔 목욕', '색깔 거품으로 목욕할까?', 'color'], ['ice', '아이스크림 가게', '아이스크림 가게 열까?']];
+export const todayPlay = () => { const p = PLAN[new Date().getDay()]; return p[3] && !store.settings[p[3]] ? PLAN[1] : p; };
+// 오늘의 글자가 가장 자주, 덜 익혔거나 틀렸던 것이 그다음으로 자주 나온다. 잘하는 것은 2~4일에 한 번만 나온다
 export function weigh(ids) {
-  const w = ids.map((id) => { const s = store.stats[id] || { ok: 0, ng: 0 }; return 1 + 2 / (1 + s.ok) + Math.min(3, (s.ng * 2) / (1 + s.ok)); });
+  const D = daily(), at = (x) => (x ? ids.findIndex((i) => i === x || i === 'w' + x) : -1), a = at(D.main), b = at(D.review);
+  const w = ids.map((id) => {
+    const s = store.stats[id] || { ok: 0, ng: 0 }, v = 1 + 2 / (1 + s.ok) + Math.min(3, (s.ng * 2) / (1 + s.ok));
+    if (s.w && s.w !== today()) return v * 2.5;
+    return s.ok >= 4 && s.ok > s.ng * 2 && s.d && ago(s.d) < (s.ok >= 8 ? 4 : 2) ? v * 0.12 : v;
+  }), rest = w.reduce((m, v, i) => m + (i === a || i === b ? 0 : v), 0);
+  if (a >= 0) w[a] = Math.max(w[a], rest * 0.75); if (b >= 0) w[b] = Math.max(w[b], rest * 0.3);
   let r = Math.random() * w.reduce((a, b) => a + b, 0);
   for (let i = 0; i < ids.length; i++) { r -= w[i]; if (r <= 0) return ids[i]; }
   return ids[ids.length - 1];

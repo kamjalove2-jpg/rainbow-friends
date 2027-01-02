@@ -135,10 +135,16 @@ function cut(t, has) {
 
 // ---- 캐릭터 목소리: voice/<캐릭터>.bin 하나에 모든 대사가 이어져 있고 index.json에 위치가 있다 ----
 export const who = { id: null }; // 다른 캐릭터가 말할 때(가게 손님) 잠깐 바꾼다
-let index = null; const packs = {};
+let index = null; const packs = {}, loads = {};
 const loadIndex = () => (index ||= fetch('voice/index.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({})));
-export async function loadPack(id) {
-  if (packs[id] || !id) return; const ix = (await loadIndex())[id]; if (!ix || packs[id]) return; packs[id] = { ix, bin: null, buf: {} };
+// 나중에 더한 대사는 '<캐릭터>+1' 파일에 따로 둔다. 그래야 이미 받은 큰 파일을 다시 받지 않는다
+export const loadPack = (id) => (id && packs[id]?.bin && packs[id].more ? Promise.resolve() : (loads[id] ||= load(id).finally(() => { delete loads[id]; })));
+async function load(id) {
+  if (!id) return; if (!packs[id]) await loadMain(id); const P = packs[id], I = await loadIndex(), x = I[id + '+1']; if (!P?.bin) return; if (!x) { P.more = 1; return; }
+  try { const r = await fetch(`voice/${I.files[id + '+1']}`); if (!r.ok) throw 0; P.bin2 = await r.arrayBuffer(); P.ix = { ...P.ix }; for (const k in x) P.ix[k] = [...x[k], 1]; P.more = 1; } catch { /* 다음에 다시 */ }
+}
+async function loadMain(id) {
+  const ix = (await loadIndex())[id]; if (!ix || packs[id]) return; packs[id] = { ix, bin: null, buf: {} };
   try { const r = await fetch(`voice/${(await loadIndex()).files?.[id] || id + '.bin'}`); if (!r.ok) throw 0; packs[id].bin = await r.arrayBuffer(); } catch { delete packs[id]; }
 }
 // 목소리 파일은 커서 놀이를 막지 않게 뒤에서 하나씩 받아 둔다. 다 받으면 인터넷 없이도 모든 친구가 말한다
@@ -153,7 +159,7 @@ export const inPack = (id, text) => !!(packReady(id) && cut(norm(text), (k) => p
 function packParts(text) {
   const id = who.id || store.cur || 'mong', P = packs[id]; if (!P) { loadPack(id); return null; } if (!P.bin) return null;
   const keys = cut(norm(text), (k) => P.ix[k]); return keys && keys.map((k) => async () => {
-    if (!P.buf[k]) { const [o, n] = P.ix[k], ab = P.bin.slice(o, o + n), c = ensure(); if (!c) return null; const buf = await new Promise((a, b) => { const p = c.decodeAudioData(ab, a, b); if (p && p.then) p.then(a, b); }).catch(() => null); if (!buf) return null; P.buf[k] = { buf, gain: 1 }; const old = Object.keys(P.buf); if (old.length > 70) delete P.buf[old[0]]; }
+    if (!P.buf[k]) { const [o, n, q] = P.ix[k], ab = (q ? P.bin2 : P.bin).slice(o, o + n), c = ensure(); if (!c) return null; const buf = await new Promise((a, b) => { const p = c.decodeAudioData(ab, a, b); if (p && p.then) p.then(a, b); }).catch(() => null); if (!buf) return null; P.buf[k] = { buf, gain: 1 }; const old = Object.keys(P.buf); if (old.length > 70) delete P.buf[old[0]]; }
     return P.buf[k];
   });
 }

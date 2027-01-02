@@ -20,6 +20,8 @@
 - `js/home.js` 알, 부화, 돌보기, 성장, 도감 / `js/games.js` 학습 놀이 / `js/parent.js` 부모 모드
 - `js/ice.js` 아이스크림 가게 / `js/draw.js` 그림 그리기(글자 그림, 친구 색칠, 마음대로, 전시회)
 - 캐릭터의 `talent.count`가 있으면 장기 뒤에 그 수만큼 함께 센다(문어 다리 8개)
+- 오늘의 글자와 요일별 놀이: `store.js`의 `daily()`, `todayPlay()`. 잘하는 글자는 `weigh()`가 2~4일에 한 번만 낸다
+- 나중에 더한 대사는 `voice/<캐릭터>-x-*.bin`(`index.json`의 `<캐릭터>+1`)에 따로 둔다
 - 공부 비중: 화면마다 `view.study`(0~1)를 정하고 `store.js`가 시간을 센다. 목표(기본 30%)보다 적으면 `home.js`가 놀이 뒤에 글자 문제를 낸다
 - `voice/` 캐릭터 목소리. `index.json`에 파일 이름과 대사별 위치가 있고(설치 뒤 `rainbow-voice` 캐시에 천천히 받는다), 없는 대사는 기기 목소리로 읽습니다. Qwen3-TTS(Apache 2.0)로 만들었습니다.
 - `js/trace.js`, `js/data.js`는 한글 친구들 앱에서 가져온 따라 쓰기와 글자 자료

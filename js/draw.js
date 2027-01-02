@@ -1,7 +1,7 @@
 // 그림 그리기: 글자를 쓰면 그림으로 변해 색칠하는 글자 그림, 친구 색칠, 마음대로 그리기, 그림 전시회
-import { store, change, mark, weigh, save, needStudy } from './store.js';
+import { store, change, mark, weigh, save, needStudy, daily } from './store.js';
 import { sfx, hush, speak, who, loadPack } from './audio.js';
-import { h, btn, screen, $ui, view, say, modal, toast, josa, hideBubble } from './ui.js';
+import { h, btn, screen, $ui, view, say, modal, toast, josa, hideBubble, shuffle } from './ui.js';
 import { PETS, IDS } from './pets.js';
 import { Rig, rot, frame, RAINBOW as RB, mix } from './rig.js';
 import { BY, syllableStrokes } from './data.js';
@@ -28,8 +28,9 @@ export function drawMenu() {
 function letterPick() {
   screen((s) => {
     view.place(0.5, 0.62, view.land ? 0.42 : 0.34); say('무슨 그림을 그릴까?'); const list = []; let left = pool().filter((x) => BY[x]);
+    const star = daily().main; if (left.includes(star)) { list.push(star); left = left.filter((x) => x !== star); } // 오늘의 글자는 꼭 나온다
     while (list.length < 3 && left.length) { const id = weigh(left.map((x) => 'w' + x)).slice(1); list.push(id); left = left.filter((x) => x !== id); }
-    $ui.append(home(drawMenu), h('div', { class: 'dock' }, list.map((id) => btn('mode m3', [h('span', {}, BY[id].emoji), h('b', {}, id)], () => { hush(); letterDraw(id); }, BY[id].word))));
+    $ui.append(home(drawMenu), h('div', { class: 'dock' }, shuffle(list).map((id) => btn('mode m3' + (id === star ? ' today' : ''), [h('span', {}, BY[id].emoji), h('b', {}, id)], () => { hush(); letterDraw(id); }, BY[id].word))));
     s.later(() => view.play('think'), 1500);
   });
 }

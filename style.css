@@ -35,7 +35,9 @@ button:focus-visible,input:focus-visible{outline:4px solid var(--sky);outline-of
 .acts .sp{background:linear-gradient(135deg,#ff9aa8,#ffe08a 35%,#9be8b4 60%,#a9c4ff)}
 .acts.left{right:auto;left:max(14px,env(safe-area-inset-left))}
 .acts .want{animation:want .5s infinite alternate;background:#fff0b8}
-.swap{margin-top:12px;padding:8px 16px;font-size:20px;background:var(--sun);border-radius:20px}
+.mrow{display:flex;gap:10px;justify-content:center;margin-top:12px;white-space:nowrap}
+.today{position:relative}.acts .today,.dock .today{overflow:visible}.today::after{content:'⭐';position:absolute;right:-8px;top:-12px;font-size:24px;line-height:1;pointer-events:none}
+.swap{padding:8px 16px;font-size:20px;background:var(--sun);border-radius:20px}
 .toy{position:absolute;transform:translate(-50%,-50%);background:none;font-size:70px;line-height:1;padding:14px;touch-action:none;animation:toy .45s infinite alternate}
 @keyframes toy{to{margin-top:-14px}}
 .five{position:absolute;transform:translate(-50%,-50%);width:112px;height:112px;border-radius:50%;background:#ffd43b33;border:6px dashed #ffd43b;touch-action:none;animation:five .5s infinite alternate}

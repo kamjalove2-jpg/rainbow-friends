@@ -1,5 +1,5 @@
 // 돌보기 속 학습 놀이 4가지
-import { store, pet, change, mark, weigh, save } from './store.js';
+import { store, pet, change, mark, weigh, save, daily } from './store.js';
 import { sfx, speak, hush } from './audio.js';
 import { h, btn, screen, $ui, view, say, bubble, hideBubble, shuffle, choose, josa } from './ui.js';
 import { PETS } from './pets.js';
@@ -117,7 +117,7 @@ export function wash() {
 // 쉬운 글자부터 시작해 익힌 만큼 새 글자가 하나씩 늘어난다
 export function pool() {
   const got = ORDER.filter((x) => okOf(x) + okOf('w' + x) >= 2).length, base = { easy: 5, normal: 8, hard: 12 }[set().level] || 5;
-  const a = ORDER.slice(0, Math.min(ORDER.length, base + got));
+  const a = ORDER.slice(0, Math.min(ORDER.length, base + got)), D = daily(); for (const x of [D.main, D.review]) if (x && !a.includes(x)) a.push(x);
   if (set().digits) for (let i = 1; i <= Math.min(9, set().numMax); i++) a.push('d' + i);
   return a;
 }
